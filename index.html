@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <title>Non-Negotiables</title>
-<meta name="claude:search" content="A personal daily lifestyle and habit tracker. Log a 60-minute workout with a required cardio session, water, sleep, protein, steps, and quick daily habits like stretching, time outside, reading and a screen-free wind-down. Tracks a weekly meal-prep goal, weekly workout and cardio counts, a completion ring, a 7-day strip, and a discipline streak. A dark performance-dashboard interface, like a training app crossed with a trading terminal.">
+<meta name="claude:search" content="A phone-first daily lifestyle and habit tracker. Log a 60-minute workout with a required cardio session, water, sleep, protein, steps, and daily habits like stretching, time outside, reading and a screen-free wind-down. Tracks weekly meal prep, workout and cardio counts, a big completion ring, a 7-day streak strip, and a discipline streak. Dark, elegant, app-like interface with progress rings and large tap targets.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#15130e">
+<meta name="theme-color" content="#100e09">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,422 +14,378 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Non-Negotiables — single committed dark "performance terminal" world.
-   Tokens → warm charcoal base, warm off-white ink, amber-gold accent, one jewel hue per metric. */
+/* Non-Negotiables — phone-first, single committed dark world.
+   Tokens → warm near-black base, warm off-white ink, amber-gold accent, one hue per metric. */
 :root{
   color-scheme: dark;
-  --bg:#15130e; --panel:#1e1b14; --panel-2:#272318; --line:#36311f; --line-soft:#2a2619;
-  --ink:#f3eede; --muted:#9d9583; --faint:#6f6959;
-  --gold:#e9b23c; --gold-dim:#8a6c25;
-  --move:#e9b23c;   /* workout */
-  --cardio:#e8604a; /* cardio / heart */
-  --water:#49a6d6;  /* hydrate */
-  --sleep:#8f7ee0;  /* rest */
-  --fuel:#63b878;   /* protein */
-  --steps:#df8c42;  /* steps */
-  --ok:#63b878; --radius:16px;
+  --bg:#100e09; --bg2:#17140c;
+  --panel:#1d1a12; --panel-2:#272217; --line:#332d1f; --line-soft:#282317;
+  --ink:#f5f0e2; --muted:#a69d88; --faint:#6e6757;
+  --gold:#ecb743;
+  --move:#ecb743; --cardio:#ec6a52; --water:#45a9da; --sleep:#9385e6; --fuel:#67c07f; --steps:#e0914a;
   --display:"Archivo",system-ui,sans-serif;
   --body:"Hanken Grotesk",system-ui,sans-serif;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 html,body{margin:0}
 body{
-  background:var(--bg); color:var(--ink); font-family:var(--body);
-  font-size:16px; line-height:1.4; -webkit-font-smoothing:antialiased;
-  background-image:radial-gradient(1200px 500px at 85% -10%, rgba(233,178,60,.06), transparent 60%);
-  padding:calc(env(safe-area-inset-top) + 4px) max(16px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 16px) max(16px,env(safe-area-inset-right));
+  background:var(--bg);
+  background-image:radial-gradient(120% 60% at 50% -8%, rgba(236,183,67,.10), transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg) 42%);
+  background-attachment:fixed;
+  color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.4;
+  -webkit-font-smoothing:antialiased;
+  padding:calc(env(safe-area-inset-top) + 8px) max(16px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 28px) max(16px,env(safe-area-inset-right));
 }
-.wrap{max-width:940px; margin:0 auto}
-h1,h2,h3{font-family:var(--display); margin:0; text-wrap:balance; letter-spacing:-.01em}
+.wrap{max-width:460px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.01em;text-wrap:balance}
 .tnum{font-variant-numeric:tabular-nums}
-button{font-family:var(--body); cursor:pointer; color:inherit}
-button:focus-visible, [tabindex]:focus-visible{outline:2px solid var(--gold); outline-offset:2px; border-radius:8px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font-family:var(--body);cursor:pointer;color:inherit;border:none;background:none}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+svg{display:block}
+.ic svg{width:100%;height:100%;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ic svg .fill{fill:currentColor;stroke:none}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <!-- ===== Masthead ===== -->
+  <!-- ===== Top bar ===== -->
   <style>
-  .top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 2px 18px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
-  .brand{display:flex;align-items:baseline;gap:12px}
-  .brand .mark{width:12px;height:12px;border-radius:3px;background:var(--gold);box-shadow:0 0 16px rgba(233,178,60,.5);align-self:center}
-  .brand h1{font-size:22px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-  .brand .sub{color:var(--faint);font-size:12.5px;letter-spacing:.18em;text-transform:uppercase}
-  .topright{display:flex;align-items:center;gap:18px}
-  .streak{display:flex;flex-direction:column;align-items:flex-end;line-height:1}
-  .streak b{font-family:var(--display);font-size:26px;font-weight:800;color:var(--gold)}
-  .streak span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 16px}
+  .brand{display:flex;align-items:center;gap:9px}
+  .brand .dot{width:10px;height:10px;border-radius:3px;background:var(--gold);box-shadow:0 0 14px rgba(236,183,67,.6)}
+  .brand h1{font-size:14px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+  .flame{display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line-soft);padding:6px 11px 6px 9px;border-radius:999px}
+  .flame .ic{width:16px;height:16px;color:var(--gold)}
+  .flame b{font-family:var(--display);font-size:15px;font-weight:800}
+  .flame span{font-size:11px;color:var(--muted);letter-spacing:.04em}
   </style>
   <header class="top">
-    <div class="brand"><span class="mark"></span><h1>Non-Negotiables</h1><span class="sub">Daily standard</span></div>
-    <div class="topright">
-      <div class="streak"><b class="tnum" id="streak">0</b><span>day streak</span></div>
-    </div>
+    <div class="brand"><span class="dot"></span><h1>Non-Negotiables</h1></div>
+    <div class="flame"><span class="ic" id="flameIc"></span><b class="tnum" id="streak">0</b><span>day</span></div>
   </header>
 
-  <!-- ===== Today hero ===== -->
+  <!-- ===== Hero ===== -->
   <style>
-  .hero{display:flex;align-items:center;gap:26px;padding:26px 4px 10px;flex-wrap:wrap}
-  .ring{position:relative;width:132px;height:132px;flex:0 0 auto}
-  .ring svg{transform:rotate(-90deg)}
-  .ring .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-  .ring .pct b{font-family:var(--display);font-size:34px;font-weight:800}
-  .ring .pct span{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:5px}
-  .heroText .greet{font-family:var(--display);font-size:clamp(26px,5vw,36px);font-weight:800;letter-spacing:-.02em}
-  .heroText .date{color:var(--muted);font-size:14px;letter-spacing:.04em;margin-top:6px}
-  .heroText .meta{margin-top:12px;font-size:13.5px;color:var(--faint)}
-  .heroText .meta b{color:var(--ink)}
+  .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0 22px}
+  .hero .greet{font-family:var(--display);font-size:clamp(24px,7vw,30px);font-weight:800;letter-spacing:-.02em}
+  .hero .date{color:var(--muted);font-size:13.5px;letter-spacing:.03em;margin-top:3px}
+  .herora{position:relative;width:188px;height:188px;margin:18px 0 14px}
+  .herora svg{transform:rotate(-90deg)}
+  .herora .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+  .herora .mid b{font-family:var(--display);font-size:48px;font-weight:900;letter-spacing:-.03em}
+  .herora .mid span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:7px}
+  .cores{font-size:13.5px;color:var(--faint)}
+  .cores b{color:var(--ink);font-weight:700}
   </style>
   <section class="hero">
-    <div class="ring" aria-hidden="true">
-      <svg width="132" height="132" viewBox="0 0 132 132">
-        <circle cx="66" cy="66" r="58" fill="none" stroke="var(--line)" stroke-width="12"/>
-        <circle id="ringFill" cx="66" cy="66" r="58" fill="none" stroke="var(--gold)" stroke-width="12"
-                stroke-linecap="round" stroke-dasharray="364.4" stroke-dashoffset="364.4"
-                style="transition:stroke-dashoffset .6s ease"/>
+    <div class="greet" id="greet">Hello</div>
+    <div class="date" id="dateLine">—</div>
+    <div class="herora">
+      <svg width="188" height="188" viewBox="0 0 188 188" aria-hidden="true">
+        <circle cx="94" cy="94" r="80" fill="none" stroke="var(--line)" stroke-width="13"/>
+        <circle id="heroFill" cx="94" cy="94" r="80" fill="none" stroke="var(--gold)" stroke-width="13"
+                stroke-linecap="round" stroke-dasharray="502.65" stroke-dashoffset="502.65"
+                style="transition:stroke-dashoffset .7s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 0 7px rgba(236,183,67,.35))"/>
       </svg>
-      <div class="pct"><b class="tnum" id="dayPct">0%</b><span>today</span></div>
+      <div class="mid"><b class="tnum" id="dayPct">0%</b><span>today</span></div>
     </div>
-    <div class="heroText">
-      <div class="greet" id="greet">Hello</div>
-      <div class="date" id="dateLine">—</div>
-      <div class="meta" id="todaySummary">Nothing logged yet — let's go.</div>
-    </div>
+    <div class="cores" id="coresLine">—</div>
   </section>
 
-  <!-- ===== Core metrics ===== -->
-  <style>
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:14px;margin-top:18px}
-  .card{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:16px 16px 15px;position:relative;overflow:hidden}
-  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--gold))}
-  .card .k{display:flex;justify-content:space-between;align-items:center}
-  .card .name{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
-  .chk{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:.2s}
-  .chk.on{background:var(--c);border-color:var(--c)}
-  .chk svg{width:11px;height:11px;opacity:0;transition:.2s}
-  .chk.on svg{opacity:1}
-  .val{font-family:var(--display);font-weight:800;letter-spacing:-.02em;margin:10px 0 2px;line-height:1}
-  .val .big{font-size:40px} .val .unit{font-size:15px;color:var(--muted);font-weight:600;margin-left:3px}
-  .val .goal{font-size:13px;color:var(--faint);font-weight:500;margin-left:4px}
-  .bar{height:7px;border-radius:6px;background:var(--panel-2);overflow:hidden;margin-top:12px}
-  .bar>i{display:block;height:100%;width:0;background:var(--c);border-radius:6px;transition:width .4s ease}
-  .adds{display:flex;gap:7px;margin-top:13px;flex-wrap:wrap}
-  .adds button{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600;color:var(--ink);transition:.15s}
-  .adds button:hover{border-color:var(--c);color:var(--c)}
-  .adds button.minus{color:var(--muted)}
-  .toggle{display:flex;align-items:center;gap:9px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600;width:100%;margin-top:11px;transition:.15s}
-  .toggle .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto;transition:.2s}
-  .toggle.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--panel-2))}
-  .toggle.on .dot{background:var(--c);border-color:var(--c)}
-  .toggle.on{color:var(--ink)}
-  </style>
-  <section class="grid" id="grid"></section>
+  <section id="cards" style="display:flex;flex-direction:column;gap:12px"></section>
 
-  <!-- ===== Daily habits ===== -->
+  <!-- ===== Habits ===== -->
   <style>
-  .section-h{display:flex;align-items:center;gap:12px;margin:26px 2px 12px}
-  .section-h h2{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
-  .section-h .rule{flex:1;height:1px;background:var(--line-soft)}
-  .habits{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-  .habit{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line-soft);border-radius:13px;padding:14px 15px;font-size:14.5px;font-weight:600;transition:.15s;text-align:left}
-  .habit .dot{width:18px;height:18px;border-radius:6px;border:2px solid var(--line);flex:0 0 auto;display:grid;place-items:center;transition:.2s}
-  .habit .dot svg{width:10px;height:10px;opacity:0;transition:.2s}
-  .habit .sub{display:block;font-size:11.5px;font-weight:500;color:var(--faint);margin-top:2px}
-  .habit.on{border-color:color-mix(in srgb,var(--gold) 45%,var(--line));background:color-mix(in srgb,var(--gold) 9%,var(--panel))}
-  .habit.on .dot{background:var(--gold);border-color:var(--gold)}
-  .habit.on .dot svg{opacity:1}
+  .sh{display:flex;align-items:center;gap:12px;margin:26px 2px 12px}
+  .sh h2{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .sh .rule{flex:1;height:1px;background:var(--line-soft)}
+  .habits{display:flex;flex-direction:column;gap:9px}
+  .habit{display:flex;align-items:center;gap:13px;background:var(--panel);border:1px solid var(--line-soft);border-radius:15px;padding:14px 15px;text-align:left;transition:background .15s,border-color .15s}
+  .habit .ic{width:22px;height:22px;color:var(--muted);flex:0 0 auto;transition:color .15s}
+  .habit .tx{flex:1;min-width:0}
+  .habit .tx b{display:block;font-size:15.5px;font-weight:700}
+  .habit .tx span{font-size:12.5px;color:var(--faint)}
+  .habit .box{width:24px;height:24px;border-radius:999px;border:2px solid var(--line);flex:0 0 auto;display:grid;place-items:center;transition:.15s}
+  .habit .box .ic{width:13px;height:13px;color:var(--bg);opacity:0}
+  .habit.on{border-color:color-mix(in srgb,var(--gold) 50%,var(--line));background:color-mix(in srgb,var(--gold) 10%,var(--panel))}
+  .habit.on .ic{color:var(--gold)}
+  .habit.on .box{background:var(--gold);border-color:var(--gold)}
+  .habit.on .box .ic{opacity:1;color:var(--bg)}
   </style>
-  <div class="section-h"><h2>Daily habits</h2><div class="rule"></div></div>
+  <div class="sh"><h2>Daily habits</h2><div class="rule"></div></div>
   <section class="habits" id="habits"></section>
 
   <!-- ===== This week ===== -->
   <style>
-  .week{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:4px}
-  @media(max-width:620px){.week{grid-template-columns:1fr}}
-  .wcard{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:17px}
-  .wcard h3{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:14px}
-  .mealrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .mealrow .lab{font-family:var(--display);font-size:18px;font-weight:700}
-  .mealrow .lab span{display:block;font-family:var(--body);font-size:12.5px;font-weight:500;color:var(--faint);margin-top:3px}
-  .countrow{display:flex;gap:22px;margin-top:18px}
-  .count b{font-family:var(--display);font-size:30px;font-weight:800}
-  .count .of{color:var(--faint);font-size:15px;font-weight:600}
-  .count span{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px}
-  .strip{display:flex;gap:8px;justify-content:space-between;margin-top:6px}
-  .day{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px}
-  .day .mini{position:relative;width:34px;height:34px}
-  .day .mini svg{transform:rotate(-90deg)}
-  .day .dl{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .meal{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line-soft);border-radius:17px;padding:16px 16px}
+  .meal .lab b{font-family:var(--display);font-size:17px;font-weight:700;display:block}
+  .meal .lab span{font-size:12.5px;color:var(--faint)}
+  .meal .btn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel-2);border-radius:12px;padding:11px 15px;font-size:14px;font-weight:700;transition:.15s}
+  .meal .btn .box{width:18px;height:18px;border-radius:999px;border:2px solid var(--line);display:grid;place-items:center}
+  .meal .btn .box .ic{width:11px;height:11px;opacity:0;color:var(--bg)}
+  .meal.on .btn{border-color:var(--fuel);background:color-mix(in srgb,var(--fuel) 16%,var(--panel-2));color:var(--ink)}
+  .meal.on .btn .box{background:var(--fuel);border-color:var(--fuel)}
+  .meal.on .btn .box .ic{opacity:1}
+  .wk2{display:flex;gap:11px;margin-top:11px}
+  .wk2 .c{flex:1;background:var(--panel);border:1px solid var(--line-soft);border-radius:15px;padding:14px 16px}
+  .wk2 .c .n{font-family:var(--display);font-size:26px;font-weight:800}
+  .wk2 .c .n i{font-style:normal;color:var(--faint);font-size:15px;font-weight:600}
+  .wk2 .c .l{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+  .strip{display:flex;justify-content:space-between;gap:4px;background:var(--panel);border:1px solid var(--line-soft);border-radius:15px;padding:14px 12px;margin-top:11px}
+  .day{display:flex;flex-direction:column;align-items:center;gap:7px;flex:1}
+  .day .mr{width:30px;height:30px}
+  .day .mr svg{transform:rotate(-90deg)}
+  .day .dl{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:600}
   .day.today .dl{color:var(--gold)}
-  .day .mini .ic{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;color:var(--ok)}
   </style>
-  <div class="section-h"><h2>This week</h2><div class="rule"></div></div>
-  <section class="week">
-    <div class="wcard">
-      <h3>Meal prep</h3>
-      <div class="mealrow">
-        <div class="lab">Prepped this week?<span id="mealWk">—</span></div>
-        <button class="toggle" id="mealToggle" style="--c:var(--fuel);width:auto;margin:0;padding:11px 16px">
-          <span class="dot"></span><span id="mealLab">Mark done</span>
-        </button>
-      </div>
-      <div class="countrow">
-        <div class="count"><b class="tnum"><span id="wWorkouts">0</span><span class="of" id="wWorkoutsG">/6</span></b><span>workouts</span></div>
-        <div class="count"><b class="tnum"><span id="wCardio">0</span><span class="of" id="wCardioG">/3</span></b><span>cardio</span></div>
-      </div>
-    </div>
-    <div class="wcard">
-      <h3>Last 7 days</h3>
-      <div class="strip" id="strip"></div>
-    </div>
-  </section>
+  <div class="sh"><h2>This week</h2><div class="rule"></div></div>
+  <div class="meal" id="meal">
+    <div class="lab"><b>Meal prep</b><span id="mealWk">—</span></div>
+    <button class="btn" id="mealBtn"><span class="box"><span class="ic" id="mealChk"></span></span><span id="mealLab">Mark done</span></button>
+  </div>
+  <div class="wk2">
+    <div class="c"><div class="n tnum"><span id="wW">0</span><i id="wWg">/6</i></div><div class="l">Workouts</div></div>
+    <div class="c"><div class="n tnum"><span id="wC">0</span><i id="wCg">/3</i></div><div class="l">Cardio</div></div>
+  </div>
+  <div class="strip" id="strip"></div>
 
-  <!-- ===== Goals + data ===== -->
+  <!-- ===== Goals & data ===== -->
   <style>
-  details.tools{margin-top:22px;border-top:1px solid var(--line-soft);padding-top:14px}
-  details.tools summary{list-style:none;cursor:pointer;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px}
+  details.tools{margin-top:22px}
+  details.tools summary{list-style:none;cursor:pointer;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px;padding:10px 2px}
   details.tools summary::-webkit-details-marker{display:none}
-  details.tools summary::after{content:"";width:6px;height:6px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg);transition:.2s}
+  details.tools summary::after{content:"";width:6px;height:6px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg);transition:.2s;margin-left:2px}
   details.tools[open] summary::after{transform:rotate(-135deg)}
-  .goalgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:16px}
-  .goal{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px}
-  .goal .gn{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
-  .goal .gr{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
-  .goal .gv{font-family:var(--display);font-size:22px;font-weight:700}
-  .goal .gr .gb{display:flex;gap:6px}
-  .goal .gb button{width:30px;height:30px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line);font-size:15px;font-weight:700;color:var(--ink)}
-  .goal .gb button:hover{border-color:var(--gold);color:var(--gold)}
-  .datarow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-  .datarow button{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:13px;font-weight:600;color:var(--ink)}
-  .datarow button:hover{border-color:var(--gold);color:var(--gold)}
-  .datarow button.danger:hover{border-color:var(--cardio);color:var(--cardio)}
-  .note{font-size:12px;color:var(--faint);margin-top:12px;line-height:1.5}
+  .goals{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .goal{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line-soft);border-radius:13px;padding:11px 12px 11px 15px}
+  .goal .gn{font-size:13px;color:var(--muted);font-weight:600}
+  .goal .gr{display:flex;align-items:center;gap:10px}
+  .goal .gv{font-family:var(--display);font-size:18px;font-weight:700;min-width:58px;text-align:right}
+  .goal .gb{display:flex;gap:6px}
+  .goal .gb button{width:38px;height:38px;border-radius:11px;background:var(--panel-2);border:1px solid var(--line);font-size:19px;font-weight:700;display:grid;place-items:center}
+  .goal .gb button:active{background:var(--line)}
+  .data{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+  .data button{flex:1;min-width:110px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;font-weight:600}
+  .data button.danger{color:var(--cardio)}
+  .note{font-size:12px;color:var(--faint);margin-top:13px;line-height:1.55}
+  .foot{color:var(--faint);font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:26px 0 6px}
   </style>
   <details class="tools">
     <summary>Goals &amp; data</summary>
-    <div class="goalgrid" id="goalGrid"></div>
-    <div class="datarow">
+    <div class="goals" id="goals"></div>
+    <div class="data">
       <button id="exportBtn">Export backup</button>
       <button id="importBtn">Import backup</button>
       <button id="resetDay" class="danger">Reset today</button>
-      <input type="file" id="importFile" accept="application/json,.json" class="sr">
+      <input type="file" id="importFile" accept="application/json,.json" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
     </div>
-    <p class="note">Everything saves on this device in your browser. Install this as a desktop app and it stays put — but export a backup now and then so you never lose your history. Streak counts days you hit all four cores: a full workout, cardio, water, and sleep.</p>
+    <p class="note">Everything saves on this device. Add it to your Home Screen and it stays put — export a backup now and then so your history is safe. Your streak counts days you hit all four cores: full workout, cardio, water, sleep.</p>
   </details>
 
-  <footer style="color:var(--faint);font-size:11.5px;letter-spacing:.06em;text-align:center;padding:26px 0 10px">Show up. Every day.</footer>
+  <div class="foot">Show up. Every day.</div>
 </div>
 
 <script>
 "use strict";
-const CHK='<svg viewBox="0 0 12 12" fill="none"><path d="M2 6.5L5 9L10 3" stroke="#15130e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const KEY='nonneg.v1';
+
+/* ---- icons (feather-style) ---- */
+const I={
+  dumbbell:'<path d="M5 8v8M9 6v12M15 6v12M19 8v8M9 12h6"/>',
+  droplet:'<path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',
+  bolt:'<path d="M13 2L3 14h8l-1 8 11-13h-8l0-7z"/>',
+  activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 1 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/>',
+  flame:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.4-.5 1-1.3 1.5-2 1.5 1-3-1-5.6-3-7 0 2.5-1.4 3.8-2.6 5A6.9 6.9 0 0 0 5 15a7 7 0 0 0 7 7z"/>',
+  check:'<path d="M20 6L9 17l-5-5"/>',
+  user:'<circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/>',
+  sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2M12 20.5v2M3.9 3.9l1.4 1.4M18.7 18.7l1.4 1.4M1.5 12h2M20.5 12h2M3.9 20.1l1.4-1.4M18.7 5.3l1.4-1.4"/>',
+  book:'<path d="M2 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H2zM22 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H22z"/>',
+  bed:'<path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 14h18M7 10V7.5A1.5 1.5 0 0 1 8.5 6h7A1.5 1.5 0 0 1 17 7.5V10"/>'
+};
+const svg=(k,cls)=>'<span class="ic'+(cls?' '+cls:'')+'"><svg viewBox="0 0 24 24">'+I[k]+'</svg></span>';
 
 /* ---- model ---- */
+const KEY='nonneg.v1';
 const DEFAULT_GOALS={workoutMin:60,waterOz:100,sleepHr:7.5,proteinG:150,steps:8000,weeklyWorkouts:6,weeklyCardio:3};
 const BLANK_DAY=()=>({workoutMin:0,cardio:false,waterOz:0,sleepHr:0,proteinG:0,steps:0,mobility:false,outside:false,read:false,winddown:false});
 let state=load();
-
-function load(){
-  try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);s.goals={...DEFAULT_GOALS,...(s.goals||{})};s.days=s.days||{};s.weeks=s.weeks||{};return s;}}
-  catch(e){}
-  return {version:1,goals:{...DEFAULT_GOALS},days:{},weeks:{}};
-}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);s.goals={...DEFAULT_GOALS,...(s.goals||{})};s.days=s.days||{};s.weeks=s.weeks||{};return s;}}catch(e){}return{version:1,goals:{...DEFAULT_GOALS},days:{},weeks:{}};}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 
-/* ---- dates ---- */
 function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function parseKey(k){const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c);}
 function todayKey(){return key(new Date());}
-function mondayOf(d){const x=new Date(d);const off=(x.getDay()+6)%7;x.setDate(x.getDate()-off);x.setHours(0,0,0,0);return x;}
+function mondayOf(d){const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));x.setHours(0,0,0,0);return x;}
 function day(k){k=k||todayKey();if(!state.days[k])state.days[k]={...BLANK_DAY()};return state.days[k];}
 function dayRead(k){return state.days[k]||BLANK_DAY();}
 function week(){const wk=key(mondayOf(new Date()));if(!state.weeks[wk])state.weeks[wk]={mealPrep:false};return state.weeks[wk];}
 
-/* ---- scoring ---- */
-function coreMet(d,g){return d.workoutMin>=g.workoutMin && d.cardio && d.waterOz>=g.waterOz && d.sleepHr>=g.sleepHr;}
-function dayPct(d,g){
-  const items=[d.workoutMin>=g.workoutMin,d.cardio,d.waterOz>=g.waterOz,d.sleepHr>=g.sleepHr,
-    d.proteinG>=g.proteinG,d.steps>=g.steps,d.mobility,d.outside,d.read,d.winddown];
-  return items.filter(Boolean).length/items.length;
-}
-function streak(){
-  const g=state.goals;let s=0;let d=new Date();d.setHours(0,0,0,0);
-  if(!coreMet(dayRead(key(d)),g))d.setDate(d.getDate()-1);
-  let guard=0;
-  while(coreMet(dayRead(key(d)),g)&&guard<4000){s++;d.setDate(d.getDate()-1);guard++;}
-  return s;
-}
+function coreMet(d,g){return d.workoutMin>=g.workoutMin&&d.cardio&&d.waterOz>=g.waterOz&&d.sleepHr>=g.sleepHr;}
+function dayPct(d,g){const a=[d.workoutMin>=g.workoutMin,d.cardio,d.waterOz>=g.waterOz,d.sleepHr>=g.sleepHr,d.proteinG>=g.proteinG,d.steps>=g.steps,d.mobility,d.outside,d.read,d.winddown];return a.filter(Boolean).length/a.length;}
+function streak(){const g=state.goals;let s=0,d=new Date();d.setHours(0,0,0,0);if(!coreMet(dayRead(key(d)),g))d.setDate(d.getDate()-1);let n=0;while(coreMet(dayRead(key(d)),g)&&n<4000){s++;d.setDate(d.getDate()-1);n++;}return s;}
 
-/* ---- metric config ---- */
 const METRICS=[
-  {id:'workoutMin',name:'Workout',unit:'min',color:'--move',goal:'workoutMin',adds:[['+15',15],['+30',30],['−15',-15]],cardio:true},
-  {id:'waterOz',name:'Water',unit:'oz',color:'--water',goal:'waterOz',adds:[['+8',8],['+16',16],['−8',-8]],sub:v=>Math.round(v/8)+' cups'},
-  {id:'sleepHr',name:'Sleep',unit:'hr',color:'--sleep',goal:'sleepHr',adds:[['+0.5',0.5],['+1',1],['−0.5',-0.5]]},
-  {id:'proteinG',name:'Protein',unit:'g',color:'--fuel',goal:'proteinG',adds:[['+25',25],['+50',50],['−25',-25]]},
-  {id:'steps',name:'Steps',unit:'',color:'--steps',goal:'steps',adds:[['+500',500],['+1k',1000],['−500',-500]]}
+  {id:'workoutMin',name:'Workout',unit:'min',color:'--move',icon:'dumbbell',goal:'workoutMin',inc:[15,30],cardio:true},
+  {id:'waterOz',name:'Water',unit:'oz',color:'--water',icon:'droplet',goal:'waterOz',inc:[8,16],sub:v=>Math.round(v/8)+' cups'},
+  {id:'sleepHr',name:'Sleep',unit:'hr',color:'--sleep',icon:'moon',goal:'sleepHr',inc:[0.5,1]},
+  {id:'proteinG',name:'Protein',unit:'g',color:'--fuel',icon:'bolt',goal:'proteinG',inc:[25,50]},
+  {id:'steps',name:'Steps',unit:'',color:'--steps',icon:'activity',goal:'steps',inc:[500,1000]}
 ];
 const HABITS=[
-  {id:'mobility',name:'Mobility',sub:'10 min stretch / rollout'},
-  {id:'outside',name:'Outside',sub:'Daylight / fresh air'},
-  {id:'read',name:'Learn',sub:'15 min reading'},
-  {id:'winddown',name:'Wind-down',sub:'No screens before bed'}
+  {id:'mobility',name:'Mobility',sub:'10 min stretch / rollout',icon:'user'},
+  {id:'outside',name:'Outside',sub:'Daylight / fresh air',icon:'sun'},
+  {id:'read',name:'Learn',sub:'15 min reading',icon:'book'},
+  {id:'winddown',name:'Wind-down',sub:'No screens before bed',icon:'bed'}
 ];
 const GOAL_FIELDS=[
   {id:'workoutMin',name:'Workout (min)',step:5},{id:'waterOz',name:'Water (oz)',step:8},
-  {id:'sleepHr',name:'Sleep (hr)',step:0.5},{id:'proteinG',name:'Protein (g)',step:10},
-  {id:'steps',name:'Steps',step:500},{id:'weeklyWorkouts',name:'Workouts / week',step:1},
-  {id:'weeklyCardio',name:'Cardio / week',step:1}
+  {id:'sleepHr',name:'Sleep (hr)',step:.5},{id:'proteinG',name:'Protein (g)',step:10},
+  {id:'steps',name:'Steps',step:500},{id:'weeklyWorkouts',name:'Workouts / week',step:1},{id:'weeklyCardio',name:'Cardio / week',step:1}
 ];
+const fmt=n=>n%1?(''+n):n.toLocaleString();
 
-/* ---- build static-ish structure once ---- */
-function buildGrid(){
-  const g=document.getElementById('grid');
-  g.innerHTML=METRICS.map(m=>`
-    <div class="card" style="--c:var(${m.color})" data-metric="${m.id}">
-      <div class="k">
-        <span class="name">${m.name}</span>
-        ${m.cardio?'<button class="chk" id="cardioChk" aria-label="Cardio done">'+CHK+'</button>':'<span class="chk" id="chk_'+m.id+'">'+CHK+'</span>'}
+/* ---- build ---- */
+function buildCards(){
+  const RC=144.5; // card ring circumference (r=23)
+  document.getElementById('cards').innerHTML=METRICS.map(m=>`
+    <div class="card" data-m="${m.id}" style="--c:var(${m.color})">
+      <div class="chead">
+        <div class="ring">
+          <svg width="54" height="54" viewBox="0 0 54 54">
+            <circle cx="27" cy="27" r="23" fill="none" stroke="var(--line)" stroke-width="5"/>
+            <circle id="cr_${m.id}" cx="27" cy="27" r="23" fill="none" stroke="var(--c)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${RC}" stroke-dashoffset="${RC}" transform="rotate(-90 27 27)" style="transition:stroke-dashoffset .5s ease"/>
+          </svg>
+          <span class="ic ricon" id="ri_${m.id}">${svg(m.icon).replace('<span class="ic">','<span>').replace('</span>','')}</span>
+        </div>
+        <div class="meta">
+          <div class="nm">${m.name}</div>
+          <div class="vrow"><span class="v tnum" id="v_${m.id}">0</span><span class="u">${m.unit}</span><span class="g" id="g_${m.id}"></span></div>
+          <div class="sub" id="s_${m.id}"></div>
+        </div>
+        <span class="badge" id="bd_${m.id}">${svg('check')}</span>
       </div>
-      <div class="val"><span class="big tnum" id="v_${m.id}">0</span><span class="unit">${m.unit}</span><span class="goal" id="g_${m.id}"></span></div>
-      <div class="bar"><i id="b_${m.id}"></i></div>
-      <div class="sub-lab" id="s_${m.id}" style="font-size:12px;color:var(--faint);margin-top:9px;min-height:15px"></div>
-      <div class="adds">${m.adds.map(a=>`<button class="${a[1]<0?'minus':''}" data-add="${m.id}" data-amt="${a[1]}">${a[0]}</button>`).join('')}</div>
+      <div class="acts">
+        <button data-add="${m.id}" data-amt="${-m.inc[0]}" class="minus">−${fmt(m.inc[0])}</button>
+        <button data-add="${m.id}" data-amt="${m.inc[0]}">+${fmt(m.inc[0])}</button>
+        <button data-add="${m.id}" data-amt="${m.inc[1]}">+${fmt(m.inc[1])}</button>
+      </div>
+      ${m.cardio?`<button class="cardio" id="cardioBtn"><span class="hic">${svg('heart').replace('<span class="ic">','<span>').replace('</span>','')}</span><span id="cardioLab">Add cardio session</span><span class="box"><span>${svg('check').replace('<span class="ic">','<span>').replace('</span>','')}</span></span></button>`:''}
     </div>`).join('');
-  document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{
-    const m=b.dataset.add,amt=parseFloat(b.dataset.amt),d=day();
-    d[m]=Math.max(0,+(d[m]+amt).toFixed(2));save();render();
-  }));
-  const cc=document.getElementById('cardioChk');
-  if(cc)cc.addEventListener('click',()=>{const d=day();d.cardio=!d.cardio;save();render();});
+  document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.add,a=parseFloat(b.dataset.amt),d=day();d[m]=Math.max(0,+(d[m]+a).toFixed(2));save();render();}));
+  const cb=document.getElementById('cardioBtn');if(cb)cb.addEventListener('click',()=>{const d=day();d.cardio=!d.cardio;save();render();});
 }
 function buildHabits(){
-  const h=document.getElementById('habits');
-  h.innerHTML=HABITS.map(x=>`<button class="habit" data-habit="${x.id}">
-      <span class="dot">${CHK}</span><span>${x.name}<span class="sub">${x.sub}</span></span></button>`).join('');
-  h.querySelectorAll('[data-habit]').forEach(b=>b.addEventListener('click',()=>{
-    const d=day();d[b.dataset.habit]=!d[b.dataset.habit];save();render();
-  }));
+  document.getElementById('habits').innerHTML=HABITS.map(h=>`
+    <button class="habit" data-h="${h.id}">
+      <span class="ic">${svg(h.icon).replace('<span class="ic">','<span>').replace('</span>','')}</span>
+      <span class="tx"><b>${h.name}</b><span>${h.sub}</span></span>
+      <span class="box">${svg('check')}</span>
+    </button>`).join('');
+  document.querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>{const d=day();d[b.dataset.h]=!d[b.dataset.h];save();render();}));
 }
 function buildGoals(){
-  const gg=document.getElementById('goalGrid');
-  gg.innerHTML=GOAL_FIELDS.map(f=>`
-    <div class="goal">
-      <div class="gn">${f.name}</div>
-      <div class="gr"><span class="gv tnum" id="goal_${f.id}">0</span>
-        <span class="gb"><button data-goal="${f.id}" data-dir="-1">–</button><button data-goal="${f.id}" data-dir="1">+</button></span>
-      </div>
+  document.getElementById('goals').innerHTML=GOAL_FIELDS.map(f=>`
+    <div class="goal"><span class="gn">${f.name}</span>
+      <span class="gr"><span class="gv tnum" id="gl_${f.id}">0</span>
+      <span class="gb"><button data-g="${f.id}" data-d="-1">−</button><button data-g="${f.id}" data-d="1">+</button></span></span>
     </div>`).join('');
-  gg.querySelectorAll('[data-goal]').forEach(b=>b.addEventListener('click',()=>{
-    const f=GOAL_FIELDS.find(x=>x.id===b.dataset.goal);
-    state.goals[f.id]=Math.max(f.step,+(state.goals[f.id]+f.step*(+b.dataset.dir)).toFixed(2));
-    save();render();
-  }));
+  document.querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>{const f=GOAL_FIELDS.find(x=>x.id===b.dataset.g);state.goals[f.id]=Math.max(f.step,+(state.goals[f.id]+f.step*(+b.dataset.d)).toFixed(2));save();render();}));
 }
+document.getElementById('flameIc').innerHTML=svg('flame').replace('<span class="ic">','<span>').replace('</span>','');
+document.getElementById('mealChk').innerHTML='<svg viewBox="0 0 24 24" style="stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round">'+I.check+'</svg>';
 
 /* ---- render ---- */
 function render(){
-  const g=state.goals,d=day(),now=new Date();
-  // greeting
-  const h=now.getHours();
-  const greet=h<5?'Still up':h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Winding down';
-  document.getElementById('greet').textContent=greet+', Connor';
+  const g=state.goals,d=day(),now=new Date(),h=now.getHours();
+  document.getElementById('greet').textContent=(h<5?'Still up':h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Winding down')+', Connor';
   document.getElementById('dateLine').textContent=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
 
-  // metrics
   METRICS.forEach(m=>{
-    const val=d[m.id],goal=g[m.goal];
-    document.getElementById('v_'+m.id).textContent=m.id==='steps'?val.toLocaleString():(val%1?val:val);
-    document.getElementById('g_'+m.id).textContent='/ '+(m.id==='steps'?goal.toLocaleString():goal)+(m.unit?' '+m.unit:'');
-    document.getElementById('b_'+m.id).style.width=Math.min(100,val/goal*100)+'%';
-    const met=val>=goal;
-    const chk=document.getElementById('chk_'+m.id);
-    if(chk)chk.classList.toggle('on',met);
+    const val=d[m.id],goal=g[m.goal],met=val>=goal,RC=144.5;
+    document.getElementById('v_'+m.id).textContent=fmt(val);
+    document.getElementById('g_'+m.id).textContent='/ '+fmt(goal)+(m.unit?' '+m.unit:'');
+    document.getElementById('cr_'+m.id).style.strokeDashoffset=RC*(1-Math.min(1,val/goal));
+    document.getElementById('bd_'+m.id).classList.toggle('on',met);
     const sub=document.getElementById('s_'+m.id);
-    if(m.id==='waterOz')sub.textContent=Math.round(val/8)+' cups'+(met?' · goal hit':'');
-    else if(m.id==='workoutMin')sub.textContent=met?(d.cardio?'Full session logged':'Add your cardio'):(d.cardio?'Cardio done · keep going':'');
+    if(m.sub)sub.textContent=m.sub(val)+(met?' · done':'');
     else sub.textContent=met?'Goal hit':'';
+    document.getElementById('ri_'+m.id).style.color=met?'var(--c)':'var(--faint)';
   });
-  const cc=document.getElementById('cardioChk');if(cc)cc.classList.toggle('on',d.cardio);
+  const cb=document.getElementById('cardioBtn');
+  if(cb){cb.classList.toggle('on',d.cardio);document.getElementById('cardioLab').textContent=d.cardio?'Cardio done':'Add cardio session';}
 
-  // habits
-  HABITS.forEach(x=>{
-    document.querySelector('[data-habit="'+x.id+'"]').classList.toggle('on',!!d[x.id]);
-  });
+  HABITS.forEach(x=>document.querySelector('[data-h="'+x.id+'"]').classList.toggle('on',!!d[x.id]));
 
-  // overall ring
   const pct=dayPct(d,g);
   document.getElementById('dayPct').textContent=Math.round(pct*100)+'%';
-  const C=364.4;document.getElementById('ringFill').style.strokeDashoffset=C*(1-pct);
+  document.getElementById('heroFill').style.strokeDashoffset=502.65*(1-pct);
   document.getElementById('streak').textContent=streak();
-  // today summary line
-  const left=[];
-  if(d.workoutMin<g.workoutMin)left.push('workout');
-  if(!d.cardio)left.push('cardio');
-  if(d.waterOz<g.waterOz)left.push('water');
-  if(d.sleepHr<g.sleepHr)left.push('sleep');
-  const ts=document.getElementById('todaySummary');
-  ts.innerHTML=left.length?('Core left today: <b>'+left.join(', ')+'</b>'):'<b>All four cores done.</b> That\'s the day.';
+  let cores=0;[d.workoutMin>=g.workoutMin,d.cardio,d.waterOz>=g.waterOz,d.sleepHr>=g.sleepHr].forEach(x=>x&&cores++);
+  document.getElementById('coresLine').innerHTML=cores===4?'<b>All four cores done.</b> That\u2019s the day.':'<b>'+cores+' of 4</b> cores done';
 
-  // weekly
-  const mon=mondayOf(now);const wk=week();
-  document.getElementById('mealToggle').classList.toggle('on',wk.mealPrep);
+  const mon=mondayOf(now),wk=week();
+  document.getElementById('meal').classList.toggle('on',wk.mealPrep);
   document.getElementById('mealLab').textContent=wk.mealPrep?'Done':'Mark done';
   document.getElementById('mealWk').textContent='Week of '+mon.toLocaleDateString(undefined,{month:'short',day:'numeric'});
-  let wW=0,wC=0;
-  for(let i=0;i<7;i++){const dd=new Date(mon);dd.setDate(mon.getDate()+i);const o=dayRead(key(dd));if(o.workoutMin>=g.workoutMin)wW++;if(o.cardio)wC++;}
-  document.getElementById('wWorkouts').textContent=wW;document.getElementById('wWorkoutsG').textContent='/'+g.weeklyWorkouts;
-  document.getElementById('wCardio').textContent=wC;document.getElementById('wCardioG').textContent='/'+g.weeklyCardio;
+  let wW=0,wC=0;for(let i=0;i<7;i++){const dd=new Date(mon);dd.setDate(mon.getDate()+i);const o=dayRead(key(dd));if(o.workoutMin>=g.workoutMin)wW++;if(o.cardio)wC++;}
+  document.getElementById('wW').textContent=wW;document.getElementById('wWg').textContent='/'+g.weeklyWorkouts;
+  document.getElementById('wC').textContent=wC;document.getElementById('wCg').textContent='/'+g.weeklyCardio;
 
-  // 7-day strip
-  const strip=document.getElementById('strip');strip.innerHTML='';
-  const tk=todayKey();
-  for(let i=6;i>=0;i--){
-    const dd=new Date(now);dd.setDate(now.getDate()-i);const kk=key(dd);const o=dayRead(kk);
-    const p=dayPct(o,g);const full=coreMet(o,g);
-    const c=2*Math.PI*13;const off=c*(1-p);
+  const strip=document.getElementById('strip');strip.innerHTML='';const tk=todayKey(),RC2=81.7;
+  for(let i=6;i>=0;i--){const dd=new Date(now);dd.setDate(now.getDate()-i);const kk=key(dd),o=dayRead(kk),p=dayPct(o,g),full=coreMet(o,g);
     const el=document.createElement('div');el.className='day'+(kk===tk?' today':'');
-    el.innerHTML=`<div class="mini"><svg width="34" height="34" viewBox="0 0 34 34">
-        <circle cx="17" cy="17" r="13" fill="none" stroke="var(--line)" stroke-width="4"/>
-        <circle cx="17" cy="17" r="13" fill="none" stroke="var(--gold)" stroke-width="4" stroke-linecap="round"
-          stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg>
-        ${full?'<span class="ic">'+CHK.replace('#15130e','var(--ok)')+'</span>':''}</div>
-      <span class="dl">${dd.toLocaleDateString(undefined,{weekday:'short'}).slice(0,2)}</span>`;
+    el.innerHTML='<div class="mr"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="none" stroke="var(--line)" stroke-width="3.5"/><circle cx="15" cy="15" r="13" fill="none" stroke="'+(full?'var(--gold)':'var(--muted)')+'" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="'+RC2+'" stroke-dashoffset="'+(RC2*(1-p)).toFixed(1)+'"/></svg></div><div class="dl">'+dd.toLocaleDateString(undefined,{weekday:'short'}).slice(0,2)+'</div>';
     strip.appendChild(el);
   }
-
-  // goals panel
-  GOAL_FIELDS.forEach(f=>{const e=document.getElementById('goal_'+f.id);if(e)e.textContent=f.id==='steps'?g[f.id].toLocaleString():g[f.id];});
+  GOAL_FIELDS.forEach(f=>{document.getElementById('gl_'+f.id).textContent=fmt(g[f.id]);});
 }
 
-/* ---- meal prep + data tools ---- */
-document.getElementById('mealToggle').addEventListener('click',()=>{const w=week();w.mealPrep=!w.mealPrep;save();render();});
+/* ---- data tools ---- */
+document.getElementById('mealBtn').addEventListener('click',()=>{const w=week();w.mealPrep=!w.mealPrep;save();render();});
 document.getElementById('resetDay').addEventListener('click',()=>{state.days[todayKey()]={...BLANK_DAY()};save();render();});
-document.getElementById('exportBtn').addEventListener('click',async e=>{
-  const btn=e.currentTarget,txt=btn.textContent;
-  const dl=await (window.claude&&window.claude.use?window.claude.use('downloads'):null);
-  if(!dl){btn.textContent='Unavailable here';setTimeout(()=>btn.textContent=txt,1800);return;}
-  try{
-    await dl.save({filename:'non-negotiables-backup-'+todayKey()+'.json',data:JSON.stringify(state,null,2)});
-    btn.textContent='Saved';
-  }catch(err){btn.textContent=err&&err.code==='declined'?'Export backup':'Try again';}
-  setTimeout(()=>btn.textContent=txt,1800);
-});
+document.getElementById('exportBtn').addEventListener('click',async e=>{const b=e.currentTarget,t=b.textContent;const dl=await(window.claude&&window.claude.use?window.claude.use('downloads'):null);if(!dl){b.textContent='Unavailable here';setTimeout(()=>b.textContent=t,1600);return;}try{await dl.save({filename:'non-negotiables-'+todayKey()+'.json',data:JSON.stringify(state,null,2)});b.textContent='Saved';}catch(err){b.textContent=err&&err.code==='declined'?t:'Try again';}setTimeout(()=>b.textContent=t,1600);});
 document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
-document.getElementById('importFile').addEventListener('change',e=>{
-  const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{const s=JSON.parse(r.result);if(s&&s.days){s.goals={...DEFAULT_GOALS,...(s.goals||{})};s.weeks=s.weeks||{};state=s;save();render();}}catch(err){}};
-  r.readAsText(f);e.target.value='';
-});
+document.getElementById('importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const s=JSON.parse(r.result);if(s&&s.days){s.goals={...DEFAULT_GOALS,...(s.goals||{})};s.weeks=s.weeks||{};state=s;save();render();}}catch(x){}};r.readAsText(f);e.target.value='';});
 
-/* ---- go ---- */
-buildGrid();buildHabits();buildGoals();render();
+buildCards();buildHabits();buildGoals();render();
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(function(){}));}
 </script>
+
+<style>
+/* card internals */
+.card{background:var(--panel);border:1px solid var(--line-soft);border-radius:19px;padding:15px 15px 14px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+.chead{display:flex;align-items:center;gap:14px;position:relative}
+.ring{position:relative;width:54px;height:54px;flex:0 0 auto}
+.ring .ricon{position:absolute;inset:0;display:grid;place-items:center}
+.ring .ricon svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.card .meta{flex:1;min-width:0}
+.card .nm{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.card .vrow{display:flex;align-items:baseline;gap:5px;margin-top:3px}
+.card .vrow .v{font-family:var(--display);font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.card .vrow .u{font-size:14px;color:var(--muted);font-weight:600}
+.card .vrow .g{font-size:13px;color:var(--faint);font-weight:500}
+.card .sub{font-size:12px;color:var(--faint);margin-top:3px;min-height:15px}
+.card .badge{width:24px;height:24px;border-radius:999px;background:var(--c);display:grid;place-items:center;align-self:flex-start;opacity:0;transform:scale(.7);transition:.2s;flex:0 0 auto}
+.card .badge svg{width:14px;height:14px;stroke:var(--bg);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.card .badge.on{opacity:1;transform:scale(1)}
+.acts{display:flex;gap:8px;margin-top:13px}
+.acts button{flex:1;height:48px;border-radius:13px;background:var(--panel-2);border:1px solid var(--line);font-size:15px;font-weight:700;letter-spacing:-.01em}
+.acts button:active{background:color-mix(in srgb,var(--c) 24%,var(--panel-2));border-color:var(--c)}
+.acts button.minus{color:var(--muted);font-weight:600}
+.cardio{display:flex;align-items:center;gap:10px;width:100%;margin-top:9px;height:46px;padding:0 14px;border-radius:13px;background:var(--panel-2);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--muted)}
+.cardio .hic svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cardio span:nth-child(2){flex:1;text-align:left}
+.cardio .box{width:20px;height:20px;border-radius:999px;border:2px solid var(--line);display:grid;place-items:center}
+.cardio .box svg{width:12px;height:12px;stroke:var(--bg);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.cardio.on{color:var(--cardio);border-color:var(--cardio);background:color-mix(in srgb,var(--cardio) 15%,var(--panel-2))}
+.cardio.on .box{background:var(--cardio);border-color:var(--cardio)}
+.cardio.on .box svg{opacity:1}
+</style>
 </body>
 </html>
