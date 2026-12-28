@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Non-Negotiables</title>
+<meta name="claude:search" content="A personal daily lifestyle and habit tracker. Log a 60-minute workout with a required cardio session, water, sleep, protein, steps, and quick daily habits like stretching, time outside, reading and a screen-free wind-down. Tracks a weekly meal-prep goal, weekly workout and cardio counts, a completion ring, a 7-day strip, and a discipline streak. A dark performance-dashboard interface, like a training app crossed with a trading terminal.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#15130e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Non-Negotiables">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Non-Negotiables — single committed dark "performance terminal" world.
+   Tokens → warm charcoal base, warm off-white ink, amber-gold accent, one jewel hue per metric. */
+:root{
+  color-scheme: dark;
+  --bg:#15130e; --panel:#1e1b14; --panel-2:#272318; --line:#36311f; --line-soft:#2a2619;
+  --ink:#f3eede; --muted:#9d9583; --faint:#6f6959;
+  --gold:#e9b23c; --gold-dim:#8a6c25;
+  --move:#e9b23c;   /* workout */
+  --cardio:#e8604a; /* cardio / heart */
+  --water:#49a6d6;  /* hydrate */
+  --sleep:#8f7ee0;  /* rest */
+  --fuel:#63b878;   /* protein */
+  --steps:#df8c42;  /* steps */
+  --ok:#63b878; --radius:16px;
+  --display:"Archivo",system-ui,sans-serif;
+  --body:"Hanken Grotesk",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--body);
+  font-size:16px; line-height:1.4; -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(1200px 500px at 85% -10%, rgba(233,178,60,.06), transparent 60%);
+  padding:calc(env(safe-area-inset-top) + 4px) max(16px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 16px) max(16px,env(safe-area-inset-right));
+}
+.wrap{max-width:940px; margin:0 auto}
+h1,h2,h3{font-family:var(--display); margin:0; text-wrap:balance; letter-spacing:-.01em}
+.tnum{font-variant-numeric:tabular-nums}
+button{font-family:var(--body); cursor:pointer; color:inherit}
+button:focus-visible, [tabindex]:focus-visible{outline:2px solid var(--gold); outline-offset:2px; border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Masthead ===== -->
+  <style>
+  .top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 2px 18px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:12px}
+  .brand .mark{width:12px;height:12px;border-radius:3px;background:var(--gold);box-shadow:0 0 16px rgba(233,178,60,.5);align-self:center}
+  .brand h1{font-size:22px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+  .brand .sub{color:var(--faint);font-size:12.5px;letter-spacing:.18em;text-transform:uppercase}
+  .topright{display:flex;align-items:center;gap:18px}
+  .streak{display:flex;flex-direction:column;align-items:flex-end;line-height:1}
+  .streak b{font-family:var(--display);font-size:26px;font-weight:800;color:var(--gold)}
+  .streak span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+  </style>
+  <header class="top">
+    <div class="brand"><span class="mark"></span><h1>Non-Negotiables</h1><span class="sub">Daily standard</span></div>
+    <div class="topright">
+      <div class="streak"><b class="tnum" id="streak">0</b><span>day streak</span></div>
+    </div>
+  </header>
+
+  <!-- ===== Today hero ===== -->
+  <style>
+  .hero{display:flex;align-items:center;gap:26px;padding:26px 4px 10px;flex-wrap:wrap}
+  .ring{position:relative;width:132px;height:132px;flex:0 0 auto}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+  .ring .pct b{font-family:var(--display);font-size:34px;font-weight:800}
+  .ring .pct span{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+  .heroText .greet{font-family:var(--display);font-size:clamp(26px,5vw,36px);font-weight:800;letter-spacing:-.02em}
+  .heroText .date{color:var(--muted);font-size:14px;letter-spacing:.04em;margin-top:6px}
+  .heroText .meta{margin-top:12px;font-size:13.5px;color:var(--faint)}
+  .heroText .meta b{color:var(--ink)}
+  </style>
+  <section class="hero">
+    <div class="ring" aria-hidden="true">
+      <svg width="132" height="132" viewBox="0 0 132 132">
+        <circle cx="66" cy="66" r="58" fill="none" stroke="var(--line)" stroke-width="12"/>
+        <circle id="ringFill" cx="66" cy="66" r="58" fill="none" stroke="var(--gold)" stroke-width="12"
+                stroke-linecap="round" stroke-dasharray="364.4" stroke-dashoffset="364.4"
+                style="transition:stroke-dashoffset .6s ease"/>
+      </svg>
+      <div class="pct"><b class="tnum" id="dayPct">0%</b><span>today</span></div>
+    </div>
+    <div class="heroText">
+      <div class="greet" id="greet">Hello</div>
+      <div class="date" id="dateLine">—</div>
+      <div class="meta" id="todaySummary">Nothing logged yet — let's go.</div>
+    </div>
+  </section>
+
+  <!-- ===== Core metrics ===== -->
+  <style>
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:14px;margin-top:18px}
+  .card{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:16px 16px 15px;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--gold))}
+  .card .k{display:flex;justify-content:space-between;align-items:center}
+  .card .name{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .chk{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:.2s}
+  .chk.on{background:var(--c);border-color:var(--c)}
+  .chk svg{width:11px;height:11px;opacity:0;transition:.2s}
+  .chk.on svg{opacity:1}
+  .val{font-family:var(--display);font-weight:800;letter-spacing:-.02em;margin:10px 0 2px;line-height:1}
+  .val .big{font-size:40px} .val .unit{font-size:15px;color:var(--muted);font-weight:600;margin-left:3px}
+  .val .goal{font-size:13px;color:var(--faint);font-weight:500;margin-left:4px}
+  .bar{height:7px;border-radius:6px;background:var(--panel-2);overflow:hidden;margin-top:12px}
+  .bar>i{display:block;height:100%;width:0;background:var(--c);border-radius:6px;transition:width .4s ease}
+  .adds{display:flex;gap:7px;margin-top:13px;flex-wrap:wrap}
+  .adds button{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600;color:var(--ink);transition:.15s}
+  .adds button:hover{border-color:var(--c);color:var(--c)}
+  .adds button.minus{color:var(--muted)}
+  .toggle{display:flex;align-items:center;gap:9px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600;width:100%;margin-top:11px;transition:.15s}
+  .toggle .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto;transition:.2s}
+  .toggle.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--panel-2))}
+  .toggle.on .dot{background:var(--c);border-color:var(--c)}
+  .toggle.on{color:var(--ink)}
+  </style>
+  <section class="grid" id="grid"></section>
+
+  <!-- ===== Daily habits ===== -->
+  <style>
+  .section-h{display:flex;align-items:center;gap:12px;margin:26px 2px 12px}
+  .section-h h2{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .section-h .rule{flex:1;height:1px;background:var(--line-soft)}
+  .habits{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+  .habit{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line-soft);border-radius:13px;padding:14px 15px;font-size:14.5px;font-weight:600;transition:.15s;text-align:left}
+  .habit .dot{width:18px;height:18px;border-radius:6px;border:2px solid var(--line);flex:0 0 auto;display:grid;place-items:center;transition:.2s}
+  .habit .dot svg{width:10px;height:10px;opacity:0;transition:.2s}
+  .habit .sub{display:block;font-size:11.5px;font-weight:500;color:var(--faint);margin-top:2px}
+  .habit.on{border-color:color-mix(in srgb,var(--gold) 45%,var(--line));background:color-mix(in srgb,var(--gold) 9%,var(--panel))}
+  .habit.on .dot{background:var(--gold);border-color:var(--gold)}
+  .habit.on .dot svg{opacity:1}
+  </style>
+  <div class="section-h"><h2>Daily habits</h2><div class="rule"></div></div>
+  <section class="habits" id="habits"></section>
+
+  <!-- ===== This week ===== -->
+  <style>
+  .week{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:4px}
+  @media(max-width:620px){.week{grid-template-columns:1fr}}
+  .wcard{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:17px}
+  .wcard h3{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:14px}
+  .mealrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .mealrow .lab{font-family:var(--display);font-size:18px;font-weight:700}
+  .mealrow .lab span{display:block;font-family:var(--body);font-size:12.5px;font-weight:500;color:var(--faint);margin-top:3px}
+  .countrow{display:flex;gap:22px;margin-top:18px}
+  .count b{font-family:var(--display);font-size:30px;font-weight:800}
+  .count .of{color:var(--faint);font-size:15px;font-weight:600}
+  .count span{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+  .strip{display:flex;gap:8px;justify-content:space-between;margin-top:6px}
+  .day{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px}
+  .day .mini{position:relative;width:34px;height:34px}
+  .day .mini svg{transform:rotate(-90deg)}
+  .day .dl{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .day.today .dl{color:var(--gold)}
+  .day .mini .ic{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;color:var(--ok)}
+  </style>
+  <div class="section-h"><h2>This week</h2><div class="rule"></div></div>
+  <section class="week">
+    <div class="wcard">
+      <h3>Meal prep</h3>
+      <div class="mealrow">
+        <div class="lab">Prepped this week?<span id="mealWk">—</span></div>
+        <button class="toggle" id="mealToggle" style="--c:var(--fuel);width:auto;margin:0;padding:11px 16px">
+          <span class="dot"></span><span id="mealLab">Mark done</span>
+        </button>
+      </div>
+      <div class="countrow">
+        <div class="count"><b class="tnum"><span id="wWorkouts">0</span><span class="of" id="wWorkoutsG">/6</span></b><span>workouts</span></div>
+        <div class="count"><b class="tnum"><span id="wCardio">0</span><span class="of" id="wCardioG">/3</span></b><span>cardio</span></div>
+      </div>
+    </div>
+    <div class="wcard">
+      <h3>Last 7 days</h3>
+      <div class="strip" id="strip"></div>
+    </div>
+  </section>
+
+  <!-- ===== Goals + data ===== -->
+  <style>
+  details.tools{margin-top:22px;border-top:1px solid var(--line-soft);padding-top:14px}
+  details.tools summary{list-style:none;cursor:pointer;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px}
+  details.tools summary::-webkit-details-marker{display:none}
+  details.tools summary::after{content:"";width:6px;height:6px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg);transition:.2s}
+  details.tools[open] summary::after{transform:rotate(-135deg)}
+  .goalgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:16px}
+  .goal{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px}
+  .goal .gn{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .goal .gr{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+  .goal .gv{font-family:var(--display);font-size:22px;font-weight:700}
+  .goal .gr .gb{display:flex;gap:6px}
+  .goal .gb button{width:30px;height:30px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line);font-size:15px;font-weight:700;color:var(--ink)}
+  .goal .gb button:hover{border-color:var(--gold);color:var(--gold)}
+  .datarow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .datarow button{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:13px;font-weight:600;color:var(--ink)}
+  .datarow button:hover{border-color:var(--gold);color:var(--gold)}
+  .datarow button.danger:hover{border-color:var(--cardio);color:var(--cardio)}
+  .note{font-size:12px;color:var(--faint);margin-top:12px;line-height:1.5}
+  </style>
+  <details class="tools">
+    <summary>Goals &amp; data</summary>
+    <div class="goalgrid" id="goalGrid"></div>
+    <div class="datarow">
+      <button id="exportBtn">Export backup</button>
+      <button id="importBtn">Import backup</button>
+      <button id="resetDay" class="danger">Reset today</button>
+      <input type="file" id="importFile" accept="application/json,.json" class="sr">
+    </div>
+    <p class="note">Everything saves on this device in your browser. Install this as a desktop app and it stays put — but export a backup now and then so you never lose your history. Streak counts days you hit all four cores: a full workout, cardio, water, and sleep.</p>
+  </details>
+
+  <footer style="color:var(--faint);font-size:11.5px;letter-spacing:.06em;text-align:center;padding:26px 0 10px">Show up. Every day.</footer>
+</div>
+
+<script>
+"use strict";
+const CHK='<svg viewBox="0 0 12 12" fill="none"><path d="M2 6.5L5 9L10 3" stroke="#15130e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const KEY='nonneg.v1';
+
+/* ---- model ---- */
+const DEFAULT_GOALS={workoutMin:60,waterOz:100,sleepHr:7.5,proteinG:150,steps:8000,weeklyWorkouts:6,weeklyCardio:3};
+const BLANK_DAY=()=>({workoutMin:0,cardio:false,waterOz:0,sleepHr:0,proteinG:0,steps:0,mobility:false,outside:false,read:false,winddown:false});
+let state=load();
+
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);s.goals={...DEFAULT_GOALS,...(s.goals||{})};s.days=s.days||{};s.weeks=s.weeks||{};return s;}}
+  catch(e){}
+  return {version:1,goals:{...DEFAULT_GOALS},days:{},weeks:{}};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+/* ---- dates ---- */
+function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function parseKey(k){const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c);}
+function todayKey(){return key(new Date());}
+function mondayOf(d){const x=new Date(d);const off=(x.getDay()+6)%7;x.setDate(x.getDate()-off);x.setHours(0,0,0,0);return x;}
+function day(k){k=k||todayKey();if(!state.days[k])state.days[k]={...BLANK_DAY()};return state.days[k];}
+function dayRead(k){return state.days[k]||BLANK_DAY();}
+function week(){const wk=key(mondayOf(new Date()));if(!state.weeks[wk])state.weeks[wk]={mealPrep:false};return state.weeks[wk];}
+
+/* ---- scoring ---- */
+function coreMet(d,g){return d.workoutMin>=g.workoutMin && d.cardio && d.waterOz>=g.waterOz && d.sleepHr>=g.sleepHr;}
+function dayPct(d,g){
+  const items=[d.workoutMin>=g.workoutMin,d.cardio,d.waterOz>=g.waterOz,d.sleepHr>=g.sleepHr,
+    d.proteinG>=g.proteinG,d.steps>=g.steps,d.mobility,d.outside,d.read,d.winddown];
+  return items.filter(Boolean).length/items.length;
+}
+function streak(){
+  const g=state.goals;let s=0;let d=new Date();d.setHours(0,0,0,0);
+  if(!coreMet(dayRead(key(d)),g))d.setDate(d.getDate()-1);
+  let guard=0;
+  while(coreMet(dayRead(key(d)),g)&&guard<4000){s++;d.setDate(d.getDate()-1);guard++;}
+  return s;
+}
+
+/* ---- metric config ---- */
+const METRICS=[
+  {id:'workoutMin',name:'Workout',unit:'min',color:'--move',goal:'workoutMin',adds:[['+15',15],['+30',30],['−15',-15]],cardio:true},
+  {id:'waterOz',name:'Water',unit:'oz',color:'--water',goal:'waterOz',adds:[['+8',8],['+16',16],['−8',-8]],sub:v=>Math.round(v/8)+' cups'},
+  {id:'sleepHr',name:'Sleep',unit:'hr',color:'--sleep',goal:'sleepHr',adds:[['+0.5',0.5],['+1',1],['−0.5',-0.5]]},
+  {id:'proteinG',name:'Protein',unit:'g',color:'--fuel',goal:'proteinG',adds:[['+25',25],['+50',50],['−25',-25]]},
+  {id:'steps',name:'Steps',unit:'',color:'--steps',goal:'steps',adds:[['+500',500],['+1k',1000],['−500',-500]]}
+];
+const HABITS=[
+  {id:'mobility',name:'Mobility',sub:'10 min stretch / rollout'},
+  {id:'outside',name:'Outside',sub:'Daylight / fresh air'},
+  {id:'read',name:'Learn',sub:'15 min reading'},
+  {id:'winddown',name:'Wind-down',sub:'No screens before bed'}
+];
+const GOAL_FIELDS=[
+  {id:'workoutMin',name:'Workout (min)',step:5},{id:'waterOz',name:'Water (oz)',step:8},
+  {id:'sleepHr',name:'Sleep (hr)',step:0.5},{id:'proteinG',name:'Protein (g)',step:10},
+  {id:'steps',name:'Steps',step:500},{id:'weeklyWorkouts',name:'Workouts / week',step:1},
+  {id:'weeklyCardio',name:'Cardio / week',step:1}
+];
+
+/* ---- build static-ish structure once ---- */
+function buildGrid(){
+  const g=document.getElementById('grid');
+  g.innerHTML=METRICS.map(m=>`
+    <div class="card" style="--c:var(${m.color})" data-metric="${m.id}">
+      <div class="k">
+        <span class="name">${m.name}</span>
+        ${m.cardio?'<button class="chk" id="cardioChk" aria-label="Cardio done">'+CHK+'</button>':'<span class="chk" id="chk_'+m.id+'">'+CHK+'</span>'}
+      </div>
+      <div class="val"><span class="big tnum" id="v_${m.id}">0</span><span class="unit">${m.unit}</span><span class="goal" id="g_${m.id}"></span></div>
+      <div class="bar"><i id="b_${m.id}"></i></div>
+      <div class="sub-lab" id="s_${m.id}" style="font-size:12px;color:var(--faint);margin-top:9px;min-height:15px"></div>
+      <div class="adds">${m.adds.map(a=>`<button class="${a[1]<0?'minus':''}" data-add="${m.id}" data-amt="${a[1]}">${a[0]}</button>`).join('')}</div>
+    </div>`).join('');
+  document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{
+    const m=b.dataset.add,amt=parseFloat(b.dataset.amt),d=day();
+    d[m]=Math.max(0,+(d[m]+amt).toFixed(2));save();render();
+  }));
+  const cc=document.getElementById('cardioChk');
+  if(cc)cc.addEventListener('click',()=>{const d=day();d.cardio=!d.cardio;save();render();});
+}
+function buildHabits(){
+  const h=document.getElementById('habits');
+  h.innerHTML=HABITS.map(x=>`<button class="habit" data-habit="${x.id}">
+      <span class="dot">${CHK}</span><span>${x.name}<span class="sub">${x.sub}</span></span></button>`).join('');
+  h.querySelectorAll('[data-habit]').forEach(b=>b.addEventListener('click',()=>{
+    const d=day();d[b.dataset.habit]=!d[b.dataset.habit];save();render();
+  }));
+}
+function buildGoals(){
+  const gg=document.getElementById('goalGrid');
+  gg.innerHTML=GOAL_FIELDS.map(f=>`
+    <div class="goal">
+      <div class="gn">${f.name}</div>
+      <div class="gr"><span class="gv tnum" id="goal_${f.id}">0</span>
+        <span class="gb"><button data-goal="${f.id}" data-dir="-1">–</button><button data-goal="${f.id}" data-dir="1">+</button></span>
+      </div>
+    </div>`).join('');
+  gg.querySelectorAll('[data-goal]').forEach(b=>b.addEventListener('click',()=>{
+    const f=GOAL_FIELDS.find(x=>x.id===b.dataset.goal);
+    state.goals[f.id]=Math.max(f.step,+(state.goals[f.id]+f.step*(+b.dataset.dir)).toFixed(2));
+    save();render();
+  }));
+}
+
+/* ---- render ---- */
+function render(){
+  const g=state.goals,d=day(),now=new Date();
+  // greeting
+  const h=now.getHours();
+  const greet=h<5?'Still up':h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Winding down';
+  document.getElementById('greet').textContent=greet+', Connor';
+  document.getElementById('dateLine').textContent=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+
+  // metrics
+  METRICS.forEach(m=>{
+    const val=d[m.id],goal=g[m.goal];
+    document.getElementById('v_'+m.id).textContent=m.id==='steps'?val.toLocaleString():(val%1?val:val);
+    document.getElementById('g_'+m.id).textContent='/ '+(m.id==='steps'?goal.toLocaleString():goal)+(m.unit?' '+m.unit:'');
+    document.getElementById('b_'+m.id).style.width=Math.min(100,val/goal*100)+'%';
+    const met=val>=goal;
+    const chk=document.getElementById('chk_'+m.id);
+    if(chk)chk.classList.toggle('on',met);
+    const sub=document.getElementById('s_'+m.id);
+    if(m.id==='waterOz')sub.textContent=Math.round(val/8)+' cups'+(met?' · goal hit':'');
+    else if(m.id==='workoutMin')sub.textContent=met?(d.cardio?'Full session logged':'Add your cardio'):(d.cardio?'Cardio done · keep going':'');
+    else sub.textContent=met?'Goal hit':'';
+  });
+  const cc=document.getElementById('cardioChk');if(cc)cc.classList.toggle('on',d.cardio);
+
+  // habits
+  HABITS.forEach(x=>{
+    document.querySelector('[data-habit="'+x.id+'"]').classList.toggle('on',!!d[x.id]);
+  });
+
+  // overall ring
+  const pct=dayPct(d,g);
+  document.getElementById('dayPct').textContent=Math.round(pct*100)+'%';
+  const C=364.4;document.getElementById('ringFill').style.strokeDashoffset=C*(1-pct);
+  document.getElementById('streak').textContent=streak();
+  // today summary line
+  const left=[];
+  if(d.workoutMin<g.workoutMin)left.push('workout');
+  if(!d.cardio)left.push('cardio');
+  if(d.waterOz<g.waterOz)left.push('water');
+  if(d.sleepHr<g.sleepHr)left.push('sleep');
+  const ts=document.getElementById('todaySummary');
+  ts.innerHTML=left.length?('Core left today: <b>'+left.join(', ')+'</b>'):'<b>All four cores done.</b> That\'s the day.';
+
+  // weekly
+  const mon=mondayOf(now);const wk=week();
+  document.getElementById('mealToggle').classList.toggle('on',wk.mealPrep);
+  document.getElementById('mealLab').textContent=wk.mealPrep?'Done':'Mark done';
+  document.getElementById('mealWk').textContent='Week of '+mon.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  let wW=0,wC=0;
+  for(let i=0;i<7;i++){const dd=new Date(mon);dd.setDate(mon.getDate()+i);const o=dayRead(key(dd));if(o.workoutMin>=g.workoutMin)wW++;if(o.cardio)wC++;}
+  document.getElementById('wWorkouts').textContent=wW;document.getElementById('wWorkoutsG').textContent='/'+g.weeklyWorkouts;
+  document.getElementById('wCardio').textContent=wC;document.getElementById('wCardioG').textContent='/'+g.weeklyCardio;
+
+  // 7-day strip
+  const strip=document.getElementById('strip');strip.innerHTML='';
+  const tk=todayKey();
+  for(let i=6;i>=0;i--){
+    const dd=new Date(now);dd.setDate(now.getDate()-i);const kk=key(dd);const o=dayRead(kk);
+    const p=dayPct(o,g);const full=coreMet(o,g);
+    const c=2*Math.PI*13;const off=c*(1-p);
+    const el=document.createElement('div');el.className='day'+(kk===tk?' today':'');
+    el.innerHTML=`<div class="mini"><svg width="34" height="34" viewBox="0 0 34 34">
+        <circle cx="17" cy="17" r="13" fill="none" stroke="var(--line)" stroke-width="4"/>
+        <circle cx="17" cy="17" r="13" fill="none" stroke="var(--gold)" stroke-width="4" stroke-linecap="round"
+          stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg>
+        ${full?'<span class="ic">'+CHK.replace('#15130e','var(--ok)')+'</span>':''}</div>
+      <span class="dl">${dd.toLocaleDateString(undefined,{weekday:'short'}).slice(0,2)}</span>`;
+    strip.appendChild(el);
+  }
+
+  // goals panel
+  GOAL_FIELDS.forEach(f=>{const e=document.getElementById('goal_'+f.id);if(e)e.textContent=f.id==='steps'?g[f.id].toLocaleString():g[f.id];});
+}
+
+/* ---- meal prep + data tools ---- */
+document.getElementById('mealToggle').addEventListener('click',()=>{const w=week();w.mealPrep=!w.mealPrep;save();render();});
+document.getElementById('resetDay').addEventListener('click',()=>{state.days[todayKey()]={...BLANK_DAY()};save();render();});
+document.getElementById('exportBtn').addEventListener('click',async e=>{
+  const btn=e.currentTarget,txt=btn.textContent;
+  const dl=await (window.claude&&window.claude.use?window.claude.use('downloads'):null);
+  if(!dl){btn.textContent='Unavailable here';setTimeout(()=>btn.textContent=txt,1800);return;}
+  try{
+    await dl.save({filename:'non-negotiables-backup-'+todayKey()+'.json',data:JSON.stringify(state,null,2)});
+    btn.textContent='Saved';
+  }catch(err){btn.textContent=err&&err.code==='declined'?'Export backup':'Try again';}
+  setTimeout(()=>btn.textContent=txt,1800);
+});
+document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const s=JSON.parse(r.result);if(s&&s.days){s.goals={...DEFAULT_GOALS,...(s.goals||{})};s.weeks=s.weeks||{};state=s;save();render();}}catch(err){}};
+  r.readAsText(f);e.target.value='';
+});
+
+/* ---- go ---- */
+buildGrid();buildHabits();buildGoals();render();
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(function(){}));}
+</script>
+</body>
+</html>
