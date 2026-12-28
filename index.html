@@ -16,8 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Non-Negotiables — phone-first, single committed dark world.
-   Tokens → warm near-black base, warm off-white ink, amber-gold accent, one hue per metric. */
+/* Non-Negotiables — phone-first, single committed dark world. */
 :root{
   color-scheme: dark;
   --bg:#100e09; --bg2:#17140c;
@@ -46,42 +45,132 @@ button{font-family:var(--body);cursor:pointer;color:inherit;border:none;backgrou
 button:active{transform:scale(.96)}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 svg{display:block}
+/* any icon span renders its svg at the span's size, stroked in the current color */
+.ic{display:inline-grid;place-items:center}
 .ic svg{width:100%;height:100%;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.ic svg .fill{fill:currentColor;stroke:none}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 16px}
+.brand{display:flex;align-items:center;gap:9px}
+.brand .bdot{width:10px;height:10px;border-radius:3px;background:var(--gold);box-shadow:0 0 14px rgba(236,183,67,.6)}
+.brand h1{font-size:14px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.flame{display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line-soft);padding:6px 12px 6px 10px;border-radius:999px}
+.flame .ic{width:16px;height:16px;color:var(--gold)}
+.flame b{font-family:var(--display);font-size:15px;font-weight:800}
+.flame span{font-size:11px;color:var(--muted)}
+
+/* hero */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0 22px}
+.hero .greet{font-family:var(--display);font-size:clamp(24px,7vw,30px);font-weight:800;letter-spacing:-.02em}
+.hero .date{color:var(--muted);font-size:13.5px;margin-top:3px}
+.herora{position:relative;width:188px;height:188px;margin:18px 0 14px}
+.herora svg{transform:rotate(-90deg)}
+.herora .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.herora .mid b{font-family:var(--display);font-size:48px;font-weight:900;letter-spacing:-.03em}
+.herora .mid span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:7px}
+.cores{font-size:13.5px;color:var(--faint)}
+.cores b{color:var(--ink);font-weight:700}
+
+/* metric cards */
+#cards{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line-soft);border-radius:19px;padding:15px 15px 14px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+.chead{display:flex;align-items:center;gap:14px}
+.ring{position:relative;width:54px;height:54px;flex:0 0 auto}
+.ring .ricon{position:absolute;inset:0;width:100%;height:100%;padding:16px}
+.card .meta{flex:1;min-width:0}
+.card .nm{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.card .vrow{display:flex;align-items:baseline;gap:5px;margin-top:3px;flex-wrap:wrap}
+.card .vrow .v{font-family:var(--display);font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.card .vrow .u{font-size:14px;color:var(--muted);font-weight:600}
+.card .vrow .g{font-size:13px;color:var(--faint);font-weight:500}
+.card .sub{font-size:12px;color:var(--faint);margin-top:3px;min-height:15px}
+.card .badge{width:24px;height:24px;border-radius:999px;background:var(--c);display:grid;place-items:center;align-self:flex-start;opacity:0;transform:scale(.7);transition:.2s;flex:0 0 auto}
+.card .badge svg{width:14px;height:14px;stroke:var(--bg);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.card .badge.on{opacity:1;transform:scale(1)}
+.acts{display:flex;gap:8px;margin-top:13px}
+.acts button{flex:1;height:48px;border-radius:13px;background:var(--panel-2);border:1px solid var(--line);font-size:15px;font-weight:700;letter-spacing:-.01em}
+.acts button:active{background:color-mix(in srgb,var(--c) 24%,var(--panel-2));border-color:var(--c)}
+.acts button.minus{color:var(--muted);font-weight:600}
+.cardio{display:flex;align-items:center;gap:10px;width:100%;margin-top:9px;height:46px;padding:0 14px;border-radius:13px;background:var(--panel-2);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--muted)}
+.cardio .hic{width:18px;height:18px;flex:0 0 auto}
+.cardio .clab{flex:1;text-align:left}
+.cardio .box{width:20px;height:20px;border-radius:999px;border:2px solid var(--line);display:grid;place-items:center;flex:0 0 auto}
+.cardio .box svg{width:12px;height:12px;stroke:var(--bg);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.cardio.on{color:var(--cardio);border-color:var(--cardio);background:color-mix(in srgb,var(--cardio) 15%,var(--panel-2))}
+.cardio.on .box{background:var(--cardio);border-color:var(--cardio)}
+.cardio.on .box svg{opacity:1}
+
+/* section header */
+.sh{display:flex;align-items:center;gap:12px;margin:26px 2px 12px}
+.sh h2{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sh .rule{flex:1;height:1px;background:var(--line-soft)}
+
+/* habits */
+.habits{display:flex;flex-direction:column;gap:9px}
+.habit{display:flex;align-items:center;gap:13px;background:var(--panel);border:1px solid var(--line-soft);border-radius:15px;padding:14px 15px;text-align:left;transition:background .15s,border-color .15s}
+.habit>.ic{width:22px;height:22px;color:var(--muted);flex:0 0 auto;transition:color .15s}
+.habit .tx{flex:1;min-width:0}
+.habit .tx b{display:block;font-size:15.5px;font-weight:700}
+.habit .tx small{font-size:12.5px;color:var(--faint)}
+.habit .box{width:24px;height:24px;border-radius:999px;border:2px solid var(--line);flex:0 0 auto;display:grid;place-items:center;transition:.15s}
+.habit .box svg{width:13px;height:13px;stroke:var(--bg);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.habit.on{border-color:color-mix(in srgb,var(--gold) 50%,var(--line));background:color-mix(in srgb,var(--gold) 10%,var(--panel))}
+.habit.on>.ic{color:var(--gold)}
+.habit.on .box{background:var(--gold);border-color:var(--gold)}
+.habit.on .box svg{opacity:1}
+
+/* this week */
+.meal{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line-soft);border-radius:17px;padding:16px}
+.meal .lab b{font-family:var(--display);font-size:17px;font-weight:700;display:block}
+.meal .lab small{font-size:12.5px;color:var(--faint)}
+.meal .btn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel-2);border-radius:12px;padding:11px 15px;font-size:14px;font-weight:700;color:var(--muted);flex:0 0 auto}
+.meal .btn .box{width:18px;height:18px;border-radius:999px;border:2px solid var(--line);display:grid;place-items:center}
+.meal .btn .box svg{width:11px;height:11px;stroke:var(--bg);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.meal.on .btn{border-color:var(--fuel);background:color-mix(in srgb,var(--fuel) 16%,var(--panel-2));color:var(--ink)}
+.meal.on .btn .box{background:var(--fuel);border-color:var(--fuel)}
+.meal.on .btn .box svg{opacity:1}
+.wk2{display:flex;gap:11px;margin-top:11px}
+.wk2 .c{flex:1;background:var(--panel);border:1px solid var(--line-soft);border-radius:15px;padding:14px 16px}
+.wk2 .c .n{font-family:var(--display);font-size:26px;font-weight:800}
+.wk2 .c .n i{font-style:normal;color:var(--faint);font-size:15px;font-weight:600}
+.wk2 .c .l{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.strip{display:flex;justify-content:space-between;gap:4px;background:var(--panel);border:1px solid var(--line-soft);border-radius:15px;padding:14px 12px;margin-top:11px}
+.day{display:flex;flex-direction:column;align-items:center;gap:7px;flex:1}
+.day .mr{width:30px;height:30px}
+.day .mr svg{transform:rotate(-90deg)}
+.day .dl{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.day.today .dl{color:var(--gold)}
+
+/* goals & data */
+details.tools{margin-top:22px}
+details.tools summary{list-style:none;cursor:pointer;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px;padding:10px 2px}
+details.tools summary::-webkit-details-marker{display:none}
+details.tools summary::after{content:"";width:6px;height:6px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg);transition:.2s}
+details.tools[open] summary::after{transform:rotate(-135deg)}
+.goals{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.goal{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line-soft);border-radius:13px;padding:11px 12px 11px 15px}
+.goal .gn{font-size:13px;color:var(--muted);font-weight:600}
+.goal .gr{display:flex;align-items:center;gap:10px}
+.goal .gv{font-family:var(--display);font-size:18px;font-weight:700;min-width:58px;text-align:right}
+.goal .gb{display:flex;gap:6px}
+.goal .gb button{width:38px;height:38px;border-radius:11px;background:var(--panel-2);border:1px solid var(--line);font-size:19px;font-weight:700;display:grid;place-items:center}
+.goal .gb button:active{background:var(--line)}
+.data{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+.data button{flex:1;min-width:110px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;font-weight:600}
+.data button.danger{color:var(--cardio)}
+.note{font-size:12px;color:var(--faint);margin-top:13px;line-height:1.55}
+.foot{color:var(--faint);font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:26px 0 6px}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <!-- ===== Top bar ===== -->
-  <style>
-  .top{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 16px}
-  .brand{display:flex;align-items:center;gap:9px}
-  .brand .dot{width:10px;height:10px;border-radius:3px;background:var(--gold);box-shadow:0 0 14px rgba(236,183,67,.6)}
-  .brand h1{font-size:14px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
-  .flame{display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line-soft);padding:6px 11px 6px 9px;border-radius:999px}
-  .flame .ic{width:16px;height:16px;color:var(--gold)}
-  .flame b{font-family:var(--display);font-size:15px;font-weight:800}
-  .flame span{font-size:11px;color:var(--muted);letter-spacing:.04em}
-  </style>
   <header class="top">
-    <div class="brand"><span class="dot"></span><h1>Non-Negotiables</h1></div>
+    <div class="brand"><span class="bdot"></span><h1>Non-Negotiables</h1></div>
     <div class="flame"><span class="ic" id="flameIc"></span><b class="tnum" id="streak">0</b><span>day</span></div>
   </header>
 
-  <!-- ===== Hero ===== -->
-  <style>
-  .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0 22px}
-  .hero .greet{font-family:var(--display);font-size:clamp(24px,7vw,30px);font-weight:800;letter-spacing:-.02em}
-  .hero .date{color:var(--muted);font-size:13.5px;letter-spacing:.03em;margin-top:3px}
-  .herora{position:relative;width:188px;height:188px;margin:18px 0 14px}
-  .herora svg{transform:rotate(-90deg)}
-  .herora .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-  .herora .mid b{font-family:var(--display);font-size:48px;font-weight:900;letter-spacing:-.03em}
-  .herora .mid span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:7px}
-  .cores{font-size:13.5px;color:var(--faint)}
-  .cores b{color:var(--ink);font-weight:700}
-  </style>
   <section class="hero">
     <div class="greet" id="greet">Hello</div>
     <div class="date" id="dateLine">—</div>
@@ -97,56 +186,15 @@ svg{display:block}
     <div class="cores" id="coresLine">—</div>
   </section>
 
-  <section id="cards" style="display:flex;flex-direction:column;gap:12px"></section>
+  <section id="cards"></section>
 
-  <!-- ===== Habits ===== -->
-  <style>
-  .sh{display:flex;align-items:center;gap:12px;margin:26px 2px 12px}
-  .sh h2{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700}
-  .sh .rule{flex:1;height:1px;background:var(--line-soft)}
-  .habits{display:flex;flex-direction:column;gap:9px}
-  .habit{display:flex;align-items:center;gap:13px;background:var(--panel);border:1px solid var(--line-soft);border-radius:15px;padding:14px 15px;text-align:left;transition:background .15s,border-color .15s}
-  .habit .ic{width:22px;height:22px;color:var(--muted);flex:0 0 auto;transition:color .15s}
-  .habit .tx{flex:1;min-width:0}
-  .habit .tx b{display:block;font-size:15.5px;font-weight:700}
-  .habit .tx span{font-size:12.5px;color:var(--faint)}
-  .habit .box{width:24px;height:24px;border-radius:999px;border:2px solid var(--line);flex:0 0 auto;display:grid;place-items:center;transition:.15s}
-  .habit .box .ic{width:13px;height:13px;color:var(--bg);opacity:0}
-  .habit.on{border-color:color-mix(in srgb,var(--gold) 50%,var(--line));background:color-mix(in srgb,var(--gold) 10%,var(--panel))}
-  .habit.on .ic{color:var(--gold)}
-  .habit.on .box{background:var(--gold);border-color:var(--gold)}
-  .habit.on .box .ic{opacity:1;color:var(--bg)}
-  </style>
   <div class="sh"><h2>Daily habits</h2><div class="rule"></div></div>
   <section class="habits" id="habits"></section>
 
-  <!-- ===== This week ===== -->
-  <style>
-  .meal{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line-soft);border-radius:17px;padding:16px 16px}
-  .meal .lab b{font-family:var(--display);font-size:17px;font-weight:700;display:block}
-  .meal .lab span{font-size:12.5px;color:var(--faint)}
-  .meal .btn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel-2);border-radius:12px;padding:11px 15px;font-size:14px;font-weight:700;transition:.15s}
-  .meal .btn .box{width:18px;height:18px;border-radius:999px;border:2px solid var(--line);display:grid;place-items:center}
-  .meal .btn .box .ic{width:11px;height:11px;opacity:0;color:var(--bg)}
-  .meal.on .btn{border-color:var(--fuel);background:color-mix(in srgb,var(--fuel) 16%,var(--panel-2));color:var(--ink)}
-  .meal.on .btn .box{background:var(--fuel);border-color:var(--fuel)}
-  .meal.on .btn .box .ic{opacity:1}
-  .wk2{display:flex;gap:11px;margin-top:11px}
-  .wk2 .c{flex:1;background:var(--panel);border:1px solid var(--line-soft);border-radius:15px;padding:14px 16px}
-  .wk2 .c .n{font-family:var(--display);font-size:26px;font-weight:800}
-  .wk2 .c .n i{font-style:normal;color:var(--faint);font-size:15px;font-weight:600}
-  .wk2 .c .l{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
-  .strip{display:flex;justify-content:space-between;gap:4px;background:var(--panel);border:1px solid var(--line-soft);border-radius:15px;padding:14px 12px;margin-top:11px}
-  .day{display:flex;flex-direction:column;align-items:center;gap:7px;flex:1}
-  .day .mr{width:30px;height:30px}
-  .day .mr svg{transform:rotate(-90deg)}
-  .day .dl{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:600}
-  .day.today .dl{color:var(--gold)}
-  </style>
   <div class="sh"><h2>This week</h2><div class="rule"></div></div>
   <div class="meal" id="meal">
-    <div class="lab"><b>Meal prep</b><span id="mealWk">—</span></div>
-    <button class="btn" id="mealBtn"><span class="box"><span class="ic" id="mealChk"></span></span><span id="mealLab">Mark done</span></button>
+    <div class="lab"><b>Meal prep</b><small id="mealWk">—</small></div>
+    <button class="btn" id="mealBtn"><span class="box" id="mealBox"></span><span id="mealLab">Mark done</span></button>
   </div>
   <div class="wk2">
     <div class="c"><div class="n tnum"><span id="wW">0</span><i id="wWg">/6</i></div><div class="l">Workouts</div></div>
@@ -154,27 +202,6 @@ svg{display:block}
   </div>
   <div class="strip" id="strip"></div>
 
-  <!-- ===== Goals & data ===== -->
-  <style>
-  details.tools{margin-top:22px}
-  details.tools summary{list-style:none;cursor:pointer;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px;padding:10px 2px}
-  details.tools summary::-webkit-details-marker{display:none}
-  details.tools summary::after{content:"";width:6px;height:6px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg);transition:.2s;margin-left:2px}
-  details.tools[open] summary::after{transform:rotate(-135deg)}
-  .goals{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-  .goal{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line-soft);border-radius:13px;padding:11px 12px 11px 15px}
-  .goal .gn{font-size:13px;color:var(--muted);font-weight:600}
-  .goal .gr{display:flex;align-items:center;gap:10px}
-  .goal .gv{font-family:var(--display);font-size:18px;font-weight:700;min-width:58px;text-align:right}
-  .goal .gb{display:flex;gap:6px}
-  .goal .gb button{width:38px;height:38px;border-radius:11px;background:var(--panel-2);border:1px solid var(--line);font-size:19px;font-weight:700;display:grid;place-items:center}
-  .goal .gb button:active{background:var(--line)}
-  .data{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
-  .data button{flex:1;min-width:110px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;font-weight:600}
-  .data button.danger{color:var(--cardio)}
-  .note{font-size:12px;color:var(--faint);margin-top:13px;line-height:1.55}
-  .foot{color:var(--faint);font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:26px 0 6px}
-  </style>
   <details class="tools">
     <summary>Goals &amp; data</summary>
     <div class="goals" id="goals"></div>
@@ -193,7 +220,7 @@ svg{display:block}
 <script>
 "use strict";
 
-/* ---- icons (feather-style) ---- */
+/* ---- icons (feather-style); isvg returns a bare <svg> to drop inside any .ic / box ---- */
 const I={
   dumbbell:'<path d="M5 8v8M9 6v12M15 6v12M19 8v8M9 12h6"/>',
   droplet:'<path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/>',
@@ -208,7 +235,7 @@ const I={
   book:'<path d="M2 4h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H2zM22 4h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H22z"/>',
   bed:'<path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 14h18M7 10V7.5A1.5 1.5 0 0 1 8.5 6h7A1.5 1.5 0 0 1 17 7.5V10"/>'
 };
-const svg=(k,cls)=>'<span class="ic'+(cls?' '+cls:'')+'"><svg viewBox="0 0 24 24">'+I[k]+'</svg></span>';
+const isvg=k=>'<svg viewBox="0 0 24 24">'+I[k]+'</svg>';
 
 /* ---- model ---- */
 const KEY='nonneg.v1';
@@ -248,10 +275,10 @@ const GOAL_FIELDS=[
   {id:'steps',name:'Steps',step:500},{id:'weeklyWorkouts',name:'Workouts / week',step:1},{id:'weeklyCardio',name:'Cardio / week',step:1}
 ];
 const fmt=n=>n%1?(''+n):n.toLocaleString();
+const RC=144.5, RC2=81.7, HEROC=502.65;
 
 /* ---- build ---- */
 function buildCards(){
-  const RC=144.5; // card ring circumference (r=23)
   document.getElementById('cards').innerHTML=METRICS.map(m=>`
     <div class="card" data-m="${m.id}" style="--c:var(${m.color})">
       <div class="chead">
@@ -260,21 +287,21 @@ function buildCards(){
             <circle cx="27" cy="27" r="23" fill="none" stroke="var(--line)" stroke-width="5"/>
             <circle id="cr_${m.id}" cx="27" cy="27" r="23" fill="none" stroke="var(--c)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${RC}" stroke-dashoffset="${RC}" transform="rotate(-90 27 27)" style="transition:stroke-dashoffset .5s ease"/>
           </svg>
-          <span class="ic ricon" id="ri_${m.id}">${svg(m.icon).replace('<span class="ic">','<span>').replace('</span>','')}</span>
+          <span class="ic ricon" id="ri_${m.id}">${isvg(m.icon)}</span>
         </div>
         <div class="meta">
           <div class="nm">${m.name}</div>
           <div class="vrow"><span class="v tnum" id="v_${m.id}">0</span><span class="u">${m.unit}</span><span class="g" id="g_${m.id}"></span></div>
           <div class="sub" id="s_${m.id}"></div>
         </div>
-        <span class="badge" id="bd_${m.id}">${svg('check')}</span>
+        <span class="badge" id="bd_${m.id}">${isvg('check')}</span>
       </div>
       <div class="acts">
         <button data-add="${m.id}" data-amt="${-m.inc[0]}" class="minus">−${fmt(m.inc[0])}</button>
         <button data-add="${m.id}" data-amt="${m.inc[0]}">+${fmt(m.inc[0])}</button>
         <button data-add="${m.id}" data-amt="${m.inc[1]}">+${fmt(m.inc[1])}</button>
       </div>
-      ${m.cardio?`<button class="cardio" id="cardioBtn"><span class="hic">${svg('heart').replace('<span class="ic">','<span>').replace('</span>','')}</span><span id="cardioLab">Add cardio session</span><span class="box"><span>${svg('check').replace('<span class="ic">','<span>').replace('</span>','')}</span></span></button>`:''}
+      ${m.cardio?`<button class="cardio" id="cardioBtn"><span class="ic hic">${isvg('heart')}</span><span class="clab" id="cardioLab">Add cardio session</span><span class="box">${isvg('check')}</span></button>`:''}
     </div>`).join('');
   document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.add,a=parseFloat(b.dataset.amt),d=day();d[m]=Math.max(0,+(d[m]+a).toFixed(2));save();render();}));
   const cb=document.getElementById('cardioBtn');if(cb)cb.addEventListener('click',()=>{const d=day();d.cardio=!d.cardio;save();render();});
@@ -282,9 +309,9 @@ function buildCards(){
 function buildHabits(){
   document.getElementById('habits').innerHTML=HABITS.map(h=>`
     <button class="habit" data-h="${h.id}">
-      <span class="ic">${svg(h.icon).replace('<span class="ic">','<span>').replace('</span>','')}</span>
-      <span class="tx"><b>${h.name}</b><span>${h.sub}</span></span>
-      <span class="box">${svg('check')}</span>
+      <span class="ic">${isvg(h.icon)}</span>
+      <span class="tx"><b>${h.name}</b><small>${h.sub}</small></span>
+      <span class="box">${isvg('check')}</span>
     </button>`).join('');
   document.querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>{const d=day();d[b.dataset.h]=!d[b.dataset.h];save();render();}));
 }
@@ -296,8 +323,8 @@ function buildGoals(){
     </div>`).join('');
   document.querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>{const f=GOAL_FIELDS.find(x=>x.id===b.dataset.g);state.goals[f.id]=Math.max(f.step,+(state.goals[f.id]+f.step*(+b.dataset.d)).toFixed(2));save();render();}));
 }
-document.getElementById('flameIc').innerHTML=svg('flame').replace('<span class="ic">','<span>').replace('</span>','');
-document.getElementById('mealChk').innerHTML='<svg viewBox="0 0 24 24" style="stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round">'+I.check+'</svg>';
+document.getElementById('flameIc').innerHTML=isvg('flame');
+document.getElementById('mealBox').innerHTML=isvg('check');
 
 /* ---- render ---- */
 function render(){
@@ -306,14 +333,13 @@ function render(){
   document.getElementById('dateLine').textContent=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
 
   METRICS.forEach(m=>{
-    const val=d[m.id],goal=g[m.goal],met=val>=goal,RC=144.5;
+    const val=d[m.id],goal=g[m.goal],met=val>=goal;
     document.getElementById('v_'+m.id).textContent=fmt(val);
     document.getElementById('g_'+m.id).textContent='/ '+fmt(goal)+(m.unit?' '+m.unit:'');
     document.getElementById('cr_'+m.id).style.strokeDashoffset=RC*(1-Math.min(1,val/goal));
     document.getElementById('bd_'+m.id).classList.toggle('on',met);
     const sub=document.getElementById('s_'+m.id);
-    if(m.sub)sub.textContent=m.sub(val)+(met?' · done':'');
-    else sub.textContent=met?'Goal hit':'';
+    sub.textContent=m.sub?(m.sub(val)+(met?' · done':'')):(met?'Goal hit':'');
     document.getElementById('ri_'+m.id).style.color=met?'var(--c)':'var(--faint)';
   });
   const cb=document.getElementById('cardioBtn');
@@ -323,7 +349,7 @@ function render(){
 
   const pct=dayPct(d,g);
   document.getElementById('dayPct').textContent=Math.round(pct*100)+'%';
-  document.getElementById('heroFill').style.strokeDashoffset=502.65*(1-pct);
+  document.getElementById('heroFill').style.strokeDashoffset=HEROC*(1-pct);
   document.getElementById('streak').textContent=streak();
   let cores=0;[d.workoutMin>=g.workoutMin,d.cardio,d.waterOz>=g.waterOz,d.sleepHr>=g.sleepHr].forEach(x=>x&&cores++);
   document.getElementById('coresLine').innerHTML=cores===4?'<b>All four cores done.</b> That\u2019s the day.':'<b>'+cores+' of 4</b> cores done';
@@ -336,7 +362,7 @@ function render(){
   document.getElementById('wW').textContent=wW;document.getElementById('wWg').textContent='/'+g.weeklyWorkouts;
   document.getElementById('wC').textContent=wC;document.getElementById('wCg').textContent='/'+g.weeklyCardio;
 
-  const strip=document.getElementById('strip');strip.innerHTML='';const tk=todayKey(),RC2=81.7;
+  const strip=document.getElementById('strip');strip.innerHTML='';const tk=todayKey();
   for(let i=6;i>=0;i--){const dd=new Date(now);dd.setDate(now.getDate()-i);const kk=key(dd),o=dayRead(kk),p=dayPct(o,g),full=coreMet(o,g);
     const el=document.createElement('div');el.className='day'+(kk===tk?' today':'');
     el.innerHTML='<div class="mr"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="none" stroke="var(--line)" stroke-width="3.5"/><circle cx="15" cy="15" r="13" fill="none" stroke="'+(full?'var(--gold)':'var(--muted)')+'" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="'+RC2+'" stroke-dashoffset="'+(RC2*(1-p)).toFixed(1)+'"/></svg></div><div class="dl">'+dd.toLocaleDateString(undefined,{weekday:'short'}).slice(0,2)+'</div>';
@@ -355,37 +381,5 @@ document.getElementById('importFile').addEventListener('change',e=>{const f=e.ta
 buildCards();buildHabits();buildGoals();render();
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(function(){}));}
 </script>
-
-<style>
-/* card internals */
-.card{background:var(--panel);border:1px solid var(--line-soft);border-radius:19px;padding:15px 15px 14px;position:relative;overflow:hidden}
-.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
-.chead{display:flex;align-items:center;gap:14px;position:relative}
-.ring{position:relative;width:54px;height:54px;flex:0 0 auto}
-.ring .ricon{position:absolute;inset:0;display:grid;place-items:center}
-.ring .ricon svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.card .meta{flex:1;min-width:0}
-.card .nm{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.card .vrow{display:flex;align-items:baseline;gap:5px;margin-top:3px}
-.card .vrow .v{font-family:var(--display);font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1}
-.card .vrow .u{font-size:14px;color:var(--muted);font-weight:600}
-.card .vrow .g{font-size:13px;color:var(--faint);font-weight:500}
-.card .sub{font-size:12px;color:var(--faint);margin-top:3px;min-height:15px}
-.card .badge{width:24px;height:24px;border-radius:999px;background:var(--c);display:grid;place-items:center;align-self:flex-start;opacity:0;transform:scale(.7);transition:.2s;flex:0 0 auto}
-.card .badge svg{width:14px;height:14px;stroke:var(--bg);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.card .badge.on{opacity:1;transform:scale(1)}
-.acts{display:flex;gap:8px;margin-top:13px}
-.acts button{flex:1;height:48px;border-radius:13px;background:var(--panel-2);border:1px solid var(--line);font-size:15px;font-weight:700;letter-spacing:-.01em}
-.acts button:active{background:color-mix(in srgb,var(--c) 24%,var(--panel-2));border-color:var(--c)}
-.acts button.minus{color:var(--muted);font-weight:600}
-.cardio{display:flex;align-items:center;gap:10px;width:100%;margin-top:9px;height:46px;padding:0 14px;border-radius:13px;background:var(--panel-2);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--muted)}
-.cardio .hic svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.cardio span:nth-child(2){flex:1;text-align:left}
-.cardio .box{width:20px;height:20px;border-radius:999px;border:2px solid var(--line);display:grid;place-items:center}
-.cardio .box svg{width:12px;height:12px;stroke:var(--bg);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
-.cardio.on{color:var(--cardio);border-color:var(--cardio);background:color-mix(in srgb,var(--cardio) 15%,var(--panel-2))}
-.cardio.on .box{background:var(--cardio);border-color:var(--cardio)}
-.cardio.on .box svg{opacity:1}
-</style>
 </body>
 </html>
