@@ -59,7 +59,7 @@ main{flex:1;min-height:0;position:relative}
 .habit .ic{width:20px;height:20px}
 .habit span:last-child{white-space:nowrap}
 .habit.on{background:var(--c);color:var(--bg)}
-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:0 0 auto;margin-top:8px;background:var(--panel);border-radius:17px;padding:5px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:0 0 auto;margin-top:8px;background:var(--panel);border-radius:17px;padding:5px}
 nav button{height:44px;border-radius:13px;font-size:14px;font-weight:700;color:var(--muted)}
 nav button.on{background:var(--gold);color:var(--bg)}
 .meal{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border-radius:17px;padding:16px}
@@ -94,6 +94,27 @@ nav button.on{background:var(--gold);color:var(--bg)}
 #sheet .b{display:flex;gap:8px}
 #sheet .b button{flex:1;height:48px;border-radius:13px;background:var(--panel-2);font-weight:700}
 #sheet .b button[type=submit]{background:var(--gold);color:var(--bg)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:0 0 auto}
+.seg button{height:42px;border-radius:12px;background:var(--panel);font-size:13.5px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--panel-2);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--gold)}
+#addForm{display:flex;gap:6px;flex:0 0 auto}
+#addForm input{height:46px;border-radius:12px;background:var(--panel-2);font-size:16px;padding:0 12px;min-width:0;user-select:text;-webkit-user-select:text}
+#taskText{flex:1}
+.due{position:relative;width:74px;flex:0 0 auto;height:46px;border-radius:12px;background:var(--panel-2);display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--muted)}
+.due input{position:absolute;inset:0;width:100%;opacity:0}
+#addForm button{width:52px;flex:0 0 auto;border-radius:12px;background:var(--gold);color:var(--bg);font-size:24px;font-weight:700}
+#list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.task{flex:0 0 auto;display:flex;align-items:center;gap:4px;background:var(--panel);border-radius:14px}
+.task .tk{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 4px 12px 14px;min-height:54px}
+.box{width:22px;height:22px;border-radius:99px;border:2px solid var(--line);flex:0 0 auto}
+.task b{display:block;font-size:15px;overflow-wrap:anywhere}
+.task small{font-size:12px;color:var(--faint)}
+.task small.late{color:var(--cardio)}
+.task.done{opacity:.5}
+.task.done .box{background:var(--gold);border-color:var(--gold)}
+.task.done b{text-decoration:line-through}
+.task .x{width:44px;align-self:stretch;color:var(--faint);font-size:20px}
+.empty{color:var(--faint);text-align:center;padding:30px 10px;font-size:14px}
 @media (max-height:620px){
 header{padding-bottom:7px}.date{display:none}.herora{width:52px;height:52px}.herora svg{width:52px;height:52px}
 #cards{gap:5px}.card{min-height:50px}.ring{width:36px;height:36px}.ring>svg{width:36px;height:36px}.ring .ic{inset:10px}
@@ -130,13 +151,18 @@ nav{margin-top:6px;padding:4px}nav button{height:38px}
       <div class="lbl">Last 7 days</div>
       <div id="strip"></div>
     </section>
+    <section class="view" id="view-school">
+      <div class="seg"><button class="on" data-list="school">School</button><button data-list="ipo">IPO</button><button data-list="case">Case study</button></div>
+      <form id="addForm"><input id="taskText" placeholder="Add a task" autocomplete="off" enterkeyhint="done"><label class="due"><span id="dueLab">Due</span><input type="date" id="taskDue"></label><button type="submit" aria-label="Add task">+</button></form>
+      <div id="list"></div>
+    </section>
     <section class="view" id="view-goals">
       <div id="goals"></div>
       <div class="data"><button id="exportBtn">Export</button><button id="importBtn">Import</button><button id="resetDay" class="danger">Reset today</button></div>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </section>
   </main>
-  <nav><button class="on" data-tab="today">Today</button><button data-tab="week">Week</button><button data-tab="goals">Goals</button></nav>
+  <nav><button class="on" data-tab="today">Today</button><button data-tab="week">Week</button><button data-tab="school">School</button><button data-tab="goals">Goals</button></nav>
 </div>
 <div id="sheet"><form id="sheetForm"><b id="sheetTitle"></b><input id="sheetInput" type="number" inputmode="decimal" step="any" min="0"><div class="b"><button type="button" id="sheetCancel">Cancel</button><button type="submit">Save</button></div></form></div>
 
@@ -176,14 +202,13 @@ function dayRead(k){return state.days[k]||BLANK_DAY();}
 function week(){const wk=key(mondayOf(new Date()));if(!state.weeks[wk])state.weeks[wk]={mealPrep:false};return state.weeks[wk];}
 
 function coreMet(d,g){return d.workoutMin>=g.workoutMin&&d.cardio&&d.waterOz>=g.waterOz&&d.sleepHr>=g.sleepHr;}
-function dayPct(d,g){const a=[d.workoutMin>=g.workoutMin,d.cardio,d.waterOz>=g.waterOz,d.sleepHr>=g.sleepHr,d.proteinG>=g.proteinG,d.steps>=g.steps,d.mobility,d.outside,d.read,d.winddown];return a.filter(Boolean).length/a.length;}
+function dayPct(d,g){const a=[d.workoutMin>=g.workoutMin,d.cardio,d.waterOz>=g.waterOz,d.sleepHr>=g.sleepHr,d.steps>=g.steps,d.mobility,d.outside,d.read,d.winddown];return a.filter(Boolean).length/a.length;}
 function streak(){const g=state.goals;let s=0,d=new Date();d.setHours(0,0,0,0);if(!coreMet(dayRead(key(d)),g))d.setDate(d.getDate()-1);let n=0;while(coreMet(dayRead(key(d)),g)&&n<4000){s++;d.setDate(d.getDate()-1);n++;}return s;}
 
 const METRICS=[
   {id:'workoutMin',name:'Workout',unit:'min',color:'--move',icon:'dumbbell',goal:'workoutMin',inc:15},
   {id:'waterOz',name:'Water',unit:'oz',color:'--water',icon:'droplet',goal:'waterOz',inc:8},
   {id:'sleepHr',name:'Sleep',unit:'hr',color:'--sleep',icon:'moon',goal:'sleepHr',inc:0.5},
-  {id:'proteinG',name:'Protein',unit:'g',color:'--fuel',icon:'bolt',goal:'proteinG',inc:25},
   {id:'steps',name:'Steps',unit:'',color:'--steps',icon:'activity',goal:'steps',inc:1000}
 ];
 const HABITS=[
@@ -195,7 +220,7 @@ const HABITS=[
 ];
 const GOAL_FIELDS=[
   {id:'workoutMin',name:'Workout (min)',step:5},{id:'waterOz',name:'Water (oz)',step:8},
-  {id:'sleepHr',name:'Sleep (hr)',step:.5},{id:'proteinG',name:'Protein (g)',step:10},
+  {id:'sleepHr',name:'Sleep (hr)',step:.5},
   {id:'steps',name:'Steps',step:500},{id:'weeklyWorkouts',name:'Workouts / week',step:1},{id:'weeklyCardio',name:'Cardio / week',step:1}
 ];
 const fmt=n=>n%1?(''+n):n.toLocaleString();
@@ -272,12 +297,36 @@ function render(){
   GOAL_FIELDS.forEach(f=>{document.getElementById('gl_'+f.id).textContent=fmt(g[f.id]);});
 }
 
+/* ---- school / IPO / case lists ---- */
+let list='school';
+const dueInput=document.getElementById('taskDue'),dueLab=document.getElementById('dueLab'),textInput=document.getElementById('taskText');
+const shortDate=k=>new Date(k+'T00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
+function renderTasks(){
+  const box=document.getElementById('list');box.innerHTML='';
+  const items=(state.tasks||[]).filter(t=>t.list===list).sort((a,b)=>(a.done-b.done)||(a.due||'9').localeCompare(b.due||'9'));
+  if(!items.length){box.innerHTML='<div class="empty">Nothing here yet.</div>';return;}
+  items.forEach(t=>{
+    const el=document.createElement('div');el.className='task'+(t.done?' done':'');
+    el.innerHTML='<button class="tk"><span class="box"></span><span><b></b><small></small></span></button><button class="x" aria-label="Delete">×</button>';
+    el.querySelector('b').textContent=t.text;
+    const sm=el.querySelector('small');
+    if(t.due){const late=!t.done&&t.due<todayKey();sm.textContent=(t.due===todayKey()?'Due today':(late?'Overdue · ':'Due ')+shortDate(t.due));if(late)sm.className='late';}else sm.remove();
+    el.querySelector('.tk').addEventListener('click',()=>{t.done=!t.done;save();renderTasks();});
+    el.querySelector('.x').addEventListener('click',()=>{if(!confirm('Delete "'+t.text+'"?'))return;state.tasks=state.tasks.filter(x=>x!==t);save();renderTasks();});
+    box.appendChild(el);
+  });
+}
+dueInput.addEventListener('input',()=>dueLab.textContent=dueInput.value?shortDate(dueInput.value):'Due');
+document.getElementById('addForm').addEventListener('submit',e=>{e.preventDefault();const text=textInput.value.trim();if(!text)return;(state.tasks=state.tasks||[]).push({list,text,due:dueInput.value,done:false});save();textInput.value='';dueInput.value='';dueLab.textContent='Due';textInput.blur();renderTasks();});
+document.querySelectorAll('[data-list]').forEach(b=>b.addEventListener('click',()=>{list=b.dataset.list;document.querySelectorAll('[data-list]').forEach(x=>x.classList.toggle('on',x===b));renderTasks();}));
+renderTasks();
+
 /* ---- data tools ---- */
 document.getElementById('mealBtn').addEventListener('click',()=>{const w=week();w.mealPrep=!w.mealPrep;save();render();});
 document.getElementById('resetDay').addEventListener('click',()=>{state.days[todayKey()]={...BLANK_DAY()};save();render();});
 document.getElementById('exportBtn').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='non-negotiables-'+todayKey()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);});
 document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
-document.getElementById('importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const s=JSON.parse(r.result);if(s&&s.days){s.goals={...DEFAULT_GOALS,...(s.goals||{})};s.weeks=s.weeks||{};state=s;save();render();}}catch(x){}};r.readAsText(f);e.target.value='';});
+document.getElementById('importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const s=JSON.parse(r.result);if(s&&s.days){s.goals={...DEFAULT_GOALS,...(s.goals||{})};s.weeks=s.weeks||{};state=s;save();render();renderTasks();}}catch(x){}};r.readAsText(f);e.target.value='';});
 
 buildCards();buildHabits();buildGoals();render();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
