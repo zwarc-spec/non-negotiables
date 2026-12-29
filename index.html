@@ -62,7 +62,7 @@ main{flex:1;min-height:0;position:relative}
 .card button.s.minus{width:40px;color:var(--muted)}
 .card button.s.plus{color:var(--c)}
 .lbl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);font-weight:700;padding:2px 2px 0}
-#habits{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:0 0 auto}
+#habits{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:0 0 auto}
 .habit{height:64px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:var(--panel);border-radius:15px;color:var(--muted);font-size:11.5px;font-weight:700;border:1px solid transparent}
 .habit .ic{width:20px;height:20px}
 .habit span:last-child{white-space:nowrap}
@@ -180,6 +180,7 @@ nav{margin-top:6px;padding:4px}nav button{height:38px}
 
 /* ---- icons (feather-style); isvg returns a bare <svg> to drop inside any .ic / box ---- */
 const I={
+  home:'<path d="M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6"/>',
   dumbbell:'<path d="M5 8v8M9 6v12M15 6v12M19 8v8M9 12h6"/>',
   droplet:'<path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/>',
   moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>',
@@ -198,7 +199,7 @@ const isvg=k=>'<svg viewBox="0 0 24 24">'+I[k]+'</svg>';
 /* ---- model ---- */
 const KEY='nonneg.v1';
 const DEFAULT_GOALS={workoutMin:60,bottles:4,sleepHr:7.5,proteinG:150,steps:8000,weeklyWorkouts:6,weeklyCardio:3};
-const BLANK_DAY=()=>({workoutMin:0,cardio:false,bottles:0,sleepHr:0,proteinG:0,steps:0,mobility:false,outside:false,read:false,winddown:false});
+const BLANK_DAY=()=>({workoutMin:0,cardio:false,bottles:0,sleepHr:0,proteinG:0,steps:0,mobility:false,outside:false,room:false,read:false,winddown:false});
 let state=load();
 function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);s.goals={...DEFAULT_GOALS,...(s.goals||{})};s.days=s.days||{};s.weeks=s.weeks||{};return s;}}catch(e){}return{version:1,goals:{...DEFAULT_GOALS},days:{},weeks:{}};}
 function migrate(s){if(s.goals.bottleOz===30)return;Object.values(s.days).forEach(d=>{const oz=d.bottles!==undefined?d.bottles*16.9:(d.waterOz||0);d.bottles=Math.round(oz/30);});s.goals.bottles=4;s.goals.bottleOz=30;}
@@ -213,7 +214,7 @@ function dayRead(k){return state.days[k]||BLANK_DAY();}
 function week(){const wk=key(mondayOf(new Date()));if(!state.weeks[wk])state.weeks[wk]={mealPrep:false};return state.weeks[wk];}
 
 function coreMet(d,g){return d.workoutMin>=g.workoutMin&&d.cardio&&d.bottles>=g.bottles&&d.sleepHr>=g.sleepHr;}
-function dayPct(d,g){const a=[d.workoutMin>=g.workoutMin,d.cardio,d.bottles>=g.bottles,d.sleepHr>=g.sleepHr,d.steps>=g.steps,d.mobility,d.outside];return a.filter(Boolean).length/a.length;}
+function dayPct(d,g){const a=[d.workoutMin>=g.workoutMin,d.cardio,d.bottles>=g.bottles,d.sleepHr>=g.sleepHr,d.steps>=g.steps,d.mobility,d.outside,d.room];return a.filter(Boolean).length/a.length;}
 function streak(){const g=state.goals;let s=0,d=new Date();d.setHours(0,0,0,0);if(!coreMet(dayRead(key(d)),g))d.setDate(d.getDate()-1);let n=0;while(coreMet(dayRead(key(d)),g)&&n<4000){s++;d.setDate(d.getDate()-1);n++;}return s;}
 
 const METRICS=[
@@ -225,7 +226,8 @@ const METRICS=[
 const HABITS=[
   {id:'cardio',name:'Cardio',icon:'heart',color:'--cardio'},
   {id:'mobility',name:'Stretch',icon:'user',color:'--gold'},
-  {id:'outside',name:'Outside',icon:'sun',color:'--gold'}
+  {id:'outside',name:'Outside',icon:'sun',color:'--gold'},
+  {id:'room',name:'Clean room',icon:'home',color:'--gold'}
 ];
 const GOAL_FIELDS=[
   {id:'workoutMin',name:'Workout (min)',step:5},{id:'bottles',name:'Water (30 oz bottles)',step:1},
