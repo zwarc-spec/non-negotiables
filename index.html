@@ -62,7 +62,7 @@ main{flex:1;min-height:0;position:relative}
 .card button.s.minus{width:40px;color:var(--muted)}
 .card button.s.plus{color:var(--c)}
 .lbl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);font-weight:700;padding:2px 2px 0}
-#habits{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:0 0 auto}
+#habits{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:0 0 auto}
 .habit{height:64px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:var(--panel);border-radius:15px;color:var(--muted);font-size:11.5px;font-weight:700;border:1px solid transparent}
 .habit .ic{width:20px;height:20px}
 .habit span:last-child{white-space:nowrap}
@@ -213,7 +213,7 @@ function dayRead(k){return state.days[k]||BLANK_DAY();}
 function week(){const wk=key(mondayOf(new Date()));if(!state.weeks[wk])state.weeks[wk]={mealPrep:false};return state.weeks[wk];}
 
 function coreMet(d,g){return d.workoutMin>=g.workoutMin&&d.cardio&&d.bottles>=g.bottles&&d.sleepHr>=g.sleepHr;}
-function dayPct(d,g){const a=[d.workoutMin>=g.workoutMin,d.cardio,d.bottles>=g.bottles,d.sleepHr>=g.sleepHr,d.steps>=g.steps,d.mobility,d.outside,d.read];return a.filter(Boolean).length/a.length;}
+function dayPct(d,g){const a=[d.workoutMin>=g.workoutMin,d.cardio,d.bottles>=g.bottles,d.sleepHr>=g.sleepHr,d.steps>=g.steps,d.mobility,d.outside];return a.filter(Boolean).length/a.length;}
 function streak(){const g=state.goals;let s=0,d=new Date();d.setHours(0,0,0,0);if(!coreMet(dayRead(key(d)),g))d.setDate(d.getDate()-1);let n=0;while(coreMet(dayRead(key(d)),g)&&n<4000){s++;d.setDate(d.getDate()-1);n++;}return s;}
 
 const METRICS=[
@@ -225,8 +225,7 @@ const METRICS=[
 const HABITS=[
   {id:'cardio',name:'Cardio',icon:'heart',color:'--cardio'},
   {id:'mobility',name:'Stretch',icon:'user',color:'--gold'},
-  {id:'outside',name:'Outside',icon:'sun',color:'--gold'},
-  {id:'read',name:'Read',icon:'book',color:'--gold'}
+  {id:'outside',name:'Outside',icon:'sun',color:'--gold'}
 ];
 const GOAL_FIELDS=[
   {id:'workoutMin',name:'Workout (min)',step:5},{id:'bottles',name:'Water (30 oz bottles)',step:1},
