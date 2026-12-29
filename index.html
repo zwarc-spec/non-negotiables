@@ -288,7 +288,7 @@ function dayRead(k){return state.days[k]||BLANK_DAY();}
 function week(){const wk=key(mondayOf(new Date()));if(!state.weeks[wk])state.weeks[wk]={mealPrep:false};return state.weeks[wk];}
 
 function coreMet(d,g){return d.workoutMin>=g.workoutMin&&d.cardio&&d.bottles>=g.bottles&&d.sleepHr>=g.sleepHr;}
-function dayPct(d,g){const a=[d.workoutMin>=g.workoutMin,d.cardio,d.bottles>=g.bottles,d.sleepHr>=g.sleepHr,d.steps>=g.steps,d.mobility,d.outside,d.room];return a.filter(Boolean).length/a.length;}
+function dayPct(d,g){const part=(v,t)=>Math.min(1,(v||0)/t);const a=[part(d.workoutMin,g.workoutMin),part(d.bottles,g.bottles),part(d.sleepHr,g.sleepHr),part(d.steps,g.steps),+!!d.cardio,+!!d.mobility,+!!d.outside,+!!d.room];return a.reduce((x,y)=>x+y,0)/a.length;}
 function streak(){const g=state.goals;let s=0,d=new Date();d.setHours(0,0,0,0);if(!coreMet(dayRead(key(d)),g))d.setDate(d.getDate()-1);let n=0;while(coreMet(dayRead(key(d)),g)&&n<4000){s++;d.setDate(d.getDate()-1);n++;}return s;}
 
 const METRICS=[
