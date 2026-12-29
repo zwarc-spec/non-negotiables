@@ -171,8 +171,7 @@ nav{margin-top:6px;padding:4px}nav button{height:38px}
 .cal button.sel{background:var(--panel-2)}
 .cal button.today{color:var(--gold)}
 .cal button:disabled{opacity:.35}
-.hkey{font-size:11.5px;color:var(--faint);text-align:center}
-@media (max-height:620px){.hin{gap:6px}.hsum{gap:4px}.hsum div{padding:5px 9px;font-size:12px}.hbtn{height:34px}.hkey{display:none}}
+@media (max-height:620px){.hin{gap:6px}.hsum{gap:4px}.hsum div{padding:5px 9px;font-size:12px}.hbtn{height:34px}}
 @media (display-mode:standalone) and (orientation:portrait){.hist{bottom:auto;height:100vh}}
 
 /* motion: short and quiet */
@@ -242,7 +241,6 @@ button{transition:transform .14s ease,background-color .25s,color .25s,box-shado
   <div class="hsum" id="hSum"></div>
   <div class="hmon"><button class="hbtn" id="hPrev" aria-label="Previous month">‹</button><span id="hMonth"></span><button class="hbtn" id="hNext" aria-label="Next month">›</button></div>
   <div class="cal" id="cal"></div>
-  <div class="hkey">Gold ring = all 4 cores. Tap any day.</div>
 </div></div>
 <div id="sheet"><form id="sheetForm"><b id="sheetTitle"></b><input id="sheetInput" type="number" inputmode="decimal" step="any" min="0"><div class="b"><button type="button" id="sheetCancel">Cancel</button><button type="submit">Save</button></div></form></div>
 
