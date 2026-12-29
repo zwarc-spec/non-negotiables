@@ -41,8 +41,16 @@ main{flex:1;min-height:0;position:relative}
 .view{position:absolute;inset:0;display:none;flex-direction:column;gap:8px;overflow-y:auto}
 .view.on{display:flex}
 #cards{flex:1;display:flex;flex-direction:column;gap:7px;min-height:0}
-.card{flex:1;min-height:56px;max-height:92px;display:flex;align-items:center;gap:11px;background:var(--panel);border-radius:16px;padding:0 10px 0 11px;border:1px solid transparent}
+.card{flex:1;min-height:56px;max-height:128px;display:flex;align-items:center;gap:11px;background:var(--panel);border-radius:16px;padding:0 10px 0 11px;border:1px solid transparent}
 .card.met{border-color:color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 11%,var(--panel))}
+.card.water{flex:1.3;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;padding:8px 10px;min-height:88px}
+.wh{display:flex;justify-content:space-between;align-items:baseline;padding:0 3px}
+.wh .nm{font-size:13px}
+#bottleRow{display:flex;justify-content:space-between;gap:2px;height:56px}
+.bt{flex:1;min-width:0;height:100%;display:grid;place-items:center}
+.bt svg{height:100%;max-width:100%;stroke:var(--water);stroke-width:2;fill:transparent;opacity:.45;transition:fill .2s,opacity .2s}
+.bt.full svg{fill:var(--water);opacity:1}
+.bt.more{font-size:24px;color:var(--water)}
 .ring{position:relative;width:44px;height:44px;flex:0 0 auto}
 .ring .ic{position:absolute;inset:12px}
 .meta{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left}
@@ -118,7 +126,7 @@ nav button.on{background:var(--gold);color:var(--bg)}
 @media (max-height:620px){
 header{padding-bottom:7px}.date{display:none}.herora{width:52px;height:52px}.herora svg{width:52px;height:52px}
 #cards{gap:5px}.card{min-height:50px}.ring{width:36px;height:36px}.ring>svg{width:36px;height:36px}.ring .ic{inset:10px}
-.card button.s{height:40px}.nm{font-size:11px}.v{font-size:19px}.lbl{display:none}.view{gap:6px}.habit{height:54px;gap:3px}
+.card button.s{height:40px}.card.water{min-height:72px;padding:5px 10px;gap:3px}#bottleRow{height:44px}.nm{font-size:11px}.v{font-size:19px}.lbl{display:none}.view{gap:6px}.habit{height:54px;gap:3px}
 nav{margin-top:6px;padding:4px}nav button{height:38px}
 }
 </style>
@@ -188,10 +196,12 @@ const isvg=k=>'<svg viewBox="0 0 24 24">'+I[k]+'</svg>';
 
 /* ---- model ---- */
 const KEY='nonneg.v1';
-const DEFAULT_GOALS={workoutMin:60,waterOz:100,sleepHr:7.5,proteinG:150,steps:8000,weeklyWorkouts:6,weeklyCardio:3};
-const BLANK_DAY=()=>({workoutMin:0,cardio:false,waterOz:0,sleepHr:0,proteinG:0,steps:0,mobility:false,outside:false,read:false,winddown:false});
+const DEFAULT_GOALS={workoutMin:60,bottles:6,sleepHr:7.5,proteinG:150,steps:8000,weeklyWorkouts:6,weeklyCardio:3};
+const BLANK_DAY=()=>({workoutMin:0,cardio:false,bottles:0,sleepHr:0,proteinG:0,steps:0,mobility:false,outside:false,read:false,winddown:false});
 let state=load();
 function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);s.goals={...DEFAULT_GOALS,...(s.goals||{})};s.days=s.days||{};s.weeks=s.weeks||{};return s;}}catch(e){}return{version:1,goals:{...DEFAULT_GOALS},days:{},weeks:{}};}
+function migrate(s){Object.values(s.days).forEach(d=>{if(d.bottles===undefined)d.bottles=Math.round((d.waterOz||0)/16.9);});}
+migrate(state);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 
 function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -201,13 +211,13 @@ function day(k){k=k||todayKey();if(!state.days[k])state.days[k]={...BLANK_DAY()}
 function dayRead(k){return state.days[k]||BLANK_DAY();}
 function week(){const wk=key(mondayOf(new Date()));if(!state.weeks[wk])state.weeks[wk]={mealPrep:false};return state.weeks[wk];}
 
-function coreMet(d,g){return d.workoutMin>=g.workoutMin&&d.cardio&&d.waterOz>=g.waterOz&&d.sleepHr>=g.sleepHr;}
-function dayPct(d,g){const a=[d.workoutMin>=g.workoutMin,d.cardio,d.waterOz>=g.waterOz,d.sleepHr>=g.sleepHr,d.steps>=g.steps,d.mobility,d.outside,d.read,d.winddown];return a.filter(Boolean).length/a.length;}
+function coreMet(d,g){return d.workoutMin>=g.workoutMin&&d.cardio&&d.bottles>=g.bottles&&d.sleepHr>=g.sleepHr;}
+function dayPct(d,g){const a=[d.workoutMin>=g.workoutMin,d.cardio,d.bottles>=g.bottles,d.sleepHr>=g.sleepHr,d.steps>=g.steps,d.mobility,d.outside,d.read,d.winddown];return a.filter(Boolean).length/a.length;}
 function streak(){const g=state.goals;let s=0,d=new Date();d.setHours(0,0,0,0);if(!coreMet(dayRead(key(d)),g))d.setDate(d.getDate()-1);let n=0;while(coreMet(dayRead(key(d)),g)&&n<4000){s++;d.setDate(d.getDate()-1);n++;}return s;}
 
 const METRICS=[
   {id:'workoutMin',name:'Workout',unit:'min',color:'--move',icon:'dumbbell',goal:'workoutMin',inc:15},
-  {id:'waterOz',name:'Water',unit:'oz',color:'--water',icon:'droplet',goal:'waterOz',inc:8},
+  {id:'bottles',name:'Water',unit:'bottles',color:'--water',icon:'droplet',goal:'bottles',inc:1},
   {id:'sleepHr',name:'Sleep',unit:'hr',color:'--sleep',icon:'moon',goal:'sleepHr',inc:0.5},
   {id:'steps',name:'Steps',unit:'',color:'--steps',icon:'activity',goal:'steps',inc:1000}
 ];
@@ -219,7 +229,7 @@ const HABITS=[
   {id:'winddown',name:'No screen',icon:'bed',color:'--gold'}
 ];
 const GOAL_FIELDS=[
-  {id:'workoutMin',name:'Workout (min)',step:5},{id:'waterOz',name:'Water (oz)',step:8},
+  {id:'workoutMin',name:'Workout (min)',step:5},{id:'bottles',name:'Water (bottles)',step:1},
   {id:'sleepHr',name:'Sleep (hr)',step:.5},
   {id:'steps',name:'Steps',step:500},{id:'weeklyWorkouts',name:'Workouts / week',step:1},{id:'weeklyCardio',name:'Cardio / week',step:1}
 ];
@@ -228,7 +238,8 @@ const RC=119.4, RC2=81.7, HEROC=175.93;
 
 /* ---- build ---- */
 function buildCards(){
-  document.getElementById('cards').innerHTML=METRICS.map(m=>`
+  document.getElementById('cards').innerHTML=METRICS.map(m=>m.id==='bottles'?`
+    <div class="card water" id="c_bottles" style="--c:var(--water)"><div class="wh"><span class="nm">Water</span><span class="g" id="g_bottles"></span></div><div id="bottleRow"></div></div>`:`
     <div class="card" id="c_${m.id}" style="--c:var(${m.color})">
       <div class="ring"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="none" stroke="var(--line)" stroke-width="4.5"/><circle id="cr_${m.id}" cx="22" cy="22" r="19" fill="none" stroke="var(--c)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${RC}" stroke-dashoffset="${RC}" transform="rotate(-90 22 22)" style="transition:stroke-dashoffset .4s"/></svg><span class="ic" style="color:var(--c)">${isvg(m.icon)}</span></div>
       <button class="meta" data-set="${m.id}" aria-label="Type ${m.name}"><span class="nm">${m.name}</span><span class="vrow"><span class="v tnum" id="v_${m.id}">0</span><span class="g" id="g_${m.id}"></span></span></button>
@@ -258,6 +269,16 @@ function buildGoals(){
 }
 document.getElementById('flameIc').innerHTML=isvg('flame');
 
+/* ---- water bottles: tap one to fill up to it; tap the last full one to empty it ---- */
+const BOTTLE='<svg viewBox="0 0 24 44" aria-hidden="true"><rect x="8.5" y="1" width="7" height="5" rx="1.5"/><path d="M9 8h6c0 4 6 4.5 6 11v20a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V19c0-6.5 6-7 6-11z"/></svg>';
+function renderBottles(val,goal){
+  const row=document.getElementById('bottleRow'),n=Math.max(goal,val);row.innerHTML='';
+  document.getElementById('g_bottles').textContent=val+' / '+goal+' bottles';
+  for(let i=1;i<=n;i++){const b=document.createElement('button');b.className='bt'+(i<=val?' full':'');b.setAttribute('aria-label','Bottle '+i);b.innerHTML=BOTTLE;
+    b.addEventListener('click',()=>{const d=day();d.bottles=d.bottles===i?i-1:i;save();render();});row.appendChild(b);}
+  if(n<12){const p=document.createElement('button');p.className='bt more';p.textContent='+';p.setAttribute('aria-label','Extra bottle');p.addEventListener('click',()=>{day().bottles++;save();render();});if(val>=goal)row.appendChild(p);}
+}
+
 /* ---- render ---- */
 function render(){
   const g=state.goals,d=day(),now=new Date(),h=now.getHours();
@@ -266,10 +287,11 @@ function render(){
 
   METRICS.forEach(m=>{
     const val=d[m.id],goal=g[m.goal];
+    document.getElementById('c_'+m.id).classList.toggle('met',val>=goal);
+    if(m.id==='bottles'){renderBottles(val,goal);return;}
     document.getElementById('v_'+m.id).textContent=fmt(val);
     document.getElementById('g_'+m.id).textContent='/ '+fmt(goal)+(m.unit?' '+m.unit:'');
     document.getElementById('cr_'+m.id).style.strokeDashoffset=RC*(1-Math.min(1,val/goal));
-    document.getElementById('c_'+m.id).classList.toggle('met',val>=goal);
   });
   HABITS.forEach(x=>document.querySelector('[data-h="'+x.id+'"]').classList.toggle('on',!!d[x.id]));
 
@@ -277,7 +299,7 @@ function render(){
   document.getElementById('dayPct').textContent=Math.round(pct*100)+'%';
   document.getElementById('heroFill').style.strokeDashoffset=HEROC*(1-pct);
   document.getElementById('streak').textContent=streak();
-  let cores=0;[d.workoutMin>=g.workoutMin,d.cardio,d.waterOz>=g.waterOz,d.sleepHr>=g.sleepHr].forEach(x=>x&&cores++);
+  let cores=0;[d.workoutMin>=g.workoutMin,d.cardio,d.bottles>=g.bottles,d.sleepHr>=g.sleepHr].forEach(x=>x&&cores++);
   document.getElementById('coresLine').innerHTML=cores===4?'<b>All 4 cores done</b>':'<b>'+cores+'/4</b> cores';
 
   const mon=mondayOf(now),wk=week();
@@ -326,7 +348,7 @@ document.getElementById('mealBtn').addEventListener('click',()=>{const w=week();
 document.getElementById('resetDay').addEventListener('click',()=>{state.days[todayKey()]={...BLANK_DAY()};save();render();});
 document.getElementById('exportBtn').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='non-negotiables-'+todayKey()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);});
 document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
-document.getElementById('importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const s=JSON.parse(r.result);if(s&&s.days){s.goals={...DEFAULT_GOALS,...(s.goals||{})};s.weeks=s.weeks||{};state=s;save();render();renderTasks();}}catch(x){}};r.readAsText(f);e.target.value='';});
+document.getElementById('importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const s=JSON.parse(r.result);if(s&&s.days){s.goals={...DEFAULT_GOALS,...(s.goals||{})};s.weeks=s.weeks||{};migrate(s);state=s;save();render();renderTasks();}}catch(x){}};r.readAsText(f);e.target.value='';});
 
 buildCards();buildHabits();buildGoals();render();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});

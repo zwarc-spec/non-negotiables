@@ -1,4 +1,4 @@
-const CACHE = 'nonneg-v4';
+const CACHE = 'nonneg-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
   if (isDoc) {
     // Network-first for the app HTML so updates show immediately when online.
     e.respondWith(
-      fetch(req).then(res => {
+      fetch(req.url, { cache: 'no-cache' }).then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {});
         return res;
