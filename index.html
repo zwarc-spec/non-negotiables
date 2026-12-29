@@ -148,6 +148,17 @@ header{padding-bottom:7px}.date{display:none}.herora{width:52px;height:52px}.her
 .card button.s{height:40px}.card.water{min-height:72px;padding:5px 10px;gap:3px}#bottleRow{height:44px}.nm{font-size:11px}.v{font-size:19px}.lbl{display:none}.view{gap:6px}.habit{height:54px;gap:3px}
 nav{margin-top:6px;padding:4px}nav button{height:38px}
 }
+/* motion: short and quiet */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+button{transition:transform .14s ease,background-color .25s,color .25s,box-shadow .25s}
+.card{transition:background-color .35s,border-color .35s}
+.view.on{animation:rise .24s ease-out}
+.brief{transition:opacity .28s,transform .28s ease}
+.brief.out{opacity:0;transform:translateY(-14px);pointer-events:none}
+.brief.on .bdate,.brief.on h2,.brief.on h3,.brief.on .row,.brief.on .quiet{animation:rise .4s ease-out backwards}
+#sheet.on form{animation:rise .2s ease-out}
+.task.new{animation:rise .28s ease-out}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -273,7 +284,7 @@ function buildCards(){
       <button class="s minus" data-add="${m.id}" data-amt="${-m.inc}" aria-label="Less ${m.name}">−</button>
       <button class="s plus" data-add="${m.id}" data-amt="${m.inc}" aria-label="Add ${fmt(m.inc)} ${m.unit} ${m.name}">+</button>
     </div>`).join('');
-  document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.add,d=day();d[m]=Math.max(0,+(d[m]+parseFloat(b.dataset.amt)).toFixed(2));save();render();}));
+  document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.add,d=day();d[m]=Math.max(0,+(d[m]+parseFloat(b.dataset.amt)).toFixed(2));save();render();pop(document.getElementById('v_'+m),1.18);}));
   document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>openSheet(b.dataset.set)));
 }
 let editing=null;
@@ -283,7 +294,7 @@ document.getElementById('sheetCancel').addEventListener('click',()=>sheet.classL
 document.getElementById('sheetForm').addEventListener('submit',e=>{e.preventDefault();day()[editing]=Math.max(0,parseFloat(sheetInput.value)||0);save();sheetInput.blur();sheet.classList.remove('on');render();});
 function buildHabits(){
   document.getElementById('habits').innerHTML=HABITS.map(h=>`<button class="habit" data-h="${h.id}" style="--c:var(${h.color})"><span class="ic">${isvg(h.icon)}</span><span>${h.name}</span></button>`).join('');
-  document.querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>{const d=day();d[b.dataset.h]=!d[b.dataset.h];save();render();}));
+  document.querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>{const d=day();d[b.dataset.h]=!d[b.dataset.h];save();render();pop(b);}));
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='view-'+b.dataset.tab));}));
 function buildGoals(){
@@ -302,9 +313,13 @@ function renderBottles(val,goal){
   const row=document.getElementById('bottleRow'),n=Math.max(goal,val);row.innerHTML='';
   document.getElementById('g_bottles').textContent=val+' / '+goal+' bottles · '+val*30+' oz';
   for(let i=1;i<=n;i++){const b=document.createElement('button');b.className='bt'+(i<=val?' full':'');b.setAttribute('aria-label','Bottle '+i);b.innerHTML=BOTTLE;
-    b.addEventListener('click',()=>{const d=day();d.bottles=d.bottles===i?i-1:i;save();render();});row.appendChild(b);}
+    b.addEventListener('click',()=>{const d=day();d.bottles=d.bottles===i?i-1:i;save();render();pop(row.children[i-1],1.18);});row.appendChild(b);}
   if(n<12){const p=document.createElement('button');p.className='bt more';p.textContent='+';p.setAttribute('aria-label','Extra bottle');p.addEventListener('click',()=>{day().bottles++;save();render();});if(val>=goal)row.appendChild(p);}
 }
+
+/* ---- motion ---- */
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function pop(el,to){if(el&&el.animate&&!calm.matches)el.animate([{transform:'scale(1)'},{transform:'scale('+(to||1.1)+')'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'});}
 
 /* ---- render ---- */
 function render(){
@@ -350,12 +365,12 @@ function render(){
 let list='school';
 const dueInput=document.getElementById('taskDue'),dueLab=document.getElementById('dueLab'),textInput=document.getElementById('taskText');
 const shortDate=k=>new Date(k+'T00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
-function renderTasks(){
+function renderTasks(added){
   const box=document.getElementById('list');box.innerHTML='';
   const items=(state.tasks||[]).filter(t=>t.list===list).sort((a,b)=>(a.done-b.done)||(a.due||'9').localeCompare(b.due||'9'));
   if(!items.length){box.innerHTML='<div class="empty">Nothing here yet.</div>';return;}
   items.forEach(t=>{
-    const el=document.createElement('div');el.className='task'+(t.done?' done':'');
+    const el=document.createElement('div');el.className='task'+(t.done?' done':'')+(t===added?' new':'');
     el.innerHTML='<button class="tk"><span class="box"></span><span><b></b><small></small></span></button><button class="x" aria-label="Delete">×</button>';
     el.querySelector('b').textContent=t.text;
     const sm=el.querySelector('small');
@@ -366,7 +381,7 @@ function renderTasks(){
   });
 }
 dueInput.addEventListener('input',()=>dueLab.textContent=dueInput.value?shortDate(dueInput.value):'Due');
-document.getElementById('addForm').addEventListener('submit',e=>{e.preventDefault();const text=textInput.value.trim();if(!text)return;(state.tasks=state.tasks||[]).push({list,text,due:dueInput.value,done:false});save();textInput.value='';dueInput.value='';dueLab.textContent='Due';textInput.blur();renderTasks();});
+document.getElementById('addForm').addEventListener('submit',e=>{e.preventDefault();const text=textInput.value.trim();if(!text)return;(state.tasks=state.tasks||[]).push({list,text,due:dueInput.value,done:false});save();textInput.value='';dueInput.value='';dueLab.textContent='Due';textInput.blur();renderTasks(state.tasks[state.tasks.length-1]);});
 document.querySelectorAll('[data-list]').forEach(b=>b.addEventListener('click',()=>{list=b.dataset.list;document.querySelectorAll('[data-list]').forEach(x=>x.classList.toggle('on',x===b));renderTasks();}));
 renderTasks();
 
@@ -408,14 +423,15 @@ function showBrief(){
   if(back.length){briefHead(box,'Worth another go');back.forEach(x=>briefRow(box,x.label,x.note));}
   const loose=open.filter(t=>!t.due);
   if(loose.length){briefHead(box,'Still on your list');loose.slice(0,2).forEach(t=>briefRow(box,t.text,LISTS[t.list]));}
-  document.getElementById('brief').classList.add('on');
+  const br=document.getElementById('brief');br.classList.remove('out');br.classList.add('on');
+  br.querySelectorAll('.bdate,h2,h3,.row,.quiet').forEach((el,i)=>el.style.animationDelay=(i*45)+'ms');
 }
 function maybeBrief(){let seen;try{seen=localStorage.getItem(BRIEF_KEY);}catch(e){}if(seen!==todayKey())showBrief();}
-document.getElementById('briefGo').addEventListener('click',()=>{try{localStorage.setItem(BRIEF_KEY,todayKey());}catch(e){}document.getElementById('brief').classList.remove('on');});
+document.getElementById('briefGo').addEventListener('click',()=>{try{localStorage.setItem(BRIEF_KEY,todayKey());}catch(e){}const br=document.getElementById('brief');br.classList.add('out');setTimeout(()=>{if(br.classList.contains('out'))br.classList.remove('on','out');},calm.matches?0:290);});
 document.getElementById('greet').addEventListener('click',showBrief);
 
 /* ---- data tools ---- */
-document.getElementById('mealBtn').addEventListener('click',()=>{const w=week();w.mealPrep=!w.mealPrep;save();render();});
+document.getElementById('mealBtn').addEventListener('click',()=>{const w=week();w.mealPrep=!w.mealPrep;save();render();pop(document.getElementById('mealBtn'));});
 document.getElementById('resetDay').addEventListener('click',()=>{state.days[todayKey()]={...BLANK_DAY()};save();render();});
 document.getElementById('exportBtn').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='non-negotiables-'+todayKey()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);});
 document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
