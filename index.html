@@ -148,6 +148,33 @@ header{padding-bottom:7px}.date{display:none}.herora{width:52px;height:52px}.her
 .card button.s{height:40px}.card.water{min-height:72px;padding:5px 10px;gap:3px}#bottleRow{height:44px}.nm{font-size:11px}.v{font-size:19px}.lbl{display:none}.view{gap:6px}.habit{height:54px;gap:3px}
 nav{margin-top:6px;padding:4px}nav button{height:38px}
 }
+.herora{cursor:pointer}
+.hist{position:fixed;inset:0;z-index:4;display:none;justify-content:center;background:var(--bg)}
+.hist.on{display:flex}
+.hin{width:100%;max-width:460px;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px max(10px,calc(env(safe-area-inset-bottom) - 10px))}
+.htop{display:flex;justify-content:space-between;align-items:center}
+.htop h2{font-family:var(--display);font-size:21px}
+.htop h2 b{color:var(--gold);margin-left:6px}
+.hbtn{height:40px;min-width:40px;padding:0 14px;border-radius:12px;background:var(--panel);font-weight:700}
+.hsum{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.hsum div{display:flex;justify-content:space-between;gap:6px;background:var(--panel);border-radius:11px;padding:8px 11px;font-size:13px;color:var(--muted)}
+.hsum div b{color:var(--ink);white-space:nowrap}
+.hsum div.ok b{color:var(--gold)}
+.hsum .wide{grid-column:1/-1}
+.hmon{display:flex;justify-content:space-between;align-items:center;font-family:var(--display);font-weight:800;margin-top:4px}
+.hmon .hbtn:disabled{opacity:.25}
+.cal{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:18px;grid-auto-rows:minmax(0,52px);align-content:start;gap:3px}
+.cal i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--faint);text-align:center}
+.cal button{position:relative;min-height:0;display:grid;place-items:center;border-radius:11px;font-size:12.5px;font-weight:700;color:var(--faint)}
+.cal button svg{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);transform:rotate(-90deg)}
+.cal button.has{color:var(--ink)}
+.cal button.sel{background:var(--panel-2)}
+.cal button.today{color:var(--gold)}
+.cal button:disabled{opacity:.35}
+.hkey{font-size:11.5px;color:var(--faint);text-align:center}
+@media (max-height:620px){.hin{gap:6px}.hsum{gap:4px}.hsum div{padding:5px 9px;font-size:12px}.hbtn{height:34px}.hkey{display:none}}
+@media (display-mode:standalone) and (orientation:portrait){.hist{bottom:auto;height:100vh}}
+
 /* motion: short and quiet */
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 button{transition:transform .14s ease,background-color .25s,color .25s,box-shadow .25s}
@@ -209,6 +236,13 @@ button{transition:transform .14s ease,background-color .25s,color .25s,box-shado
     <div id="bSections"></div>
   </div>
   <button id="briefGo">Open today</button>
+</div></div>
+<div class="hist" id="hist" role="dialog" aria-label="History"><div class="hin">
+  <div class="htop"><h2><span id="hTitle"></span><b class="tnum" id="hPct"></b></h2><button class="hbtn" id="hClose">Close</button></div>
+  <div class="hsum" id="hSum"></div>
+  <div class="hmon"><button class="hbtn" id="hPrev" aria-label="Previous month">‹</button><span id="hMonth"></span><button class="hbtn" id="hNext" aria-label="Next month">›</button></div>
+  <div class="cal" id="cal"></div>
+  <div class="hkey">Gold ring = all 4 cores. Tap any day.</div>
 </div></div>
 <div id="sheet"><form id="sheetForm"><b id="sheetTitle"></b><input id="sheetInput" type="number" inputmode="decimal" step="any" min="0"><div class="b"><button type="button" id="sheetCancel">Cancel</button><button type="submit">Save</button></div></form></div>
 
@@ -429,6 +463,57 @@ function showBrief(){
 function maybeBrief(){let seen;try{seen=localStorage.getItem(BRIEF_KEY);}catch(e){}if(seen!==todayKey())showBrief();}
 document.getElementById('briefGo').addEventListener('click',()=>{try{localStorage.setItem(BRIEF_KEY,todayKey());}catch(e){}const br=document.getElementById('brief');br.classList.add('out');setTimeout(()=>{if(br.classList.contains('out'))br.classList.remove('on','out');},calm.matches?0:290);});
 document.getElementById('greet').addEventListener('click',showBrief);
+
+/* ---- history: tap the big percentage ---- */
+let hMonth,hSel,hOrigin='100% 0';
+const hist=document.getElementById('hist'),ring=document.querySelector('.herora');
+const hasData=o=>!!o&&Object.entries(o).some(([k,v])=>k!=='waterOz'&&k!=='proteinG'&&v);
+function renderHist(){
+  const g=state.goals,tk=todayKey(),o=dayRead(hSel),sel=new Date(hSel+'T00:00');
+  document.getElementById('hTitle').textContent=hSel===tk?'Today':sel.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  document.getElementById('hPct').textContent=Math.round(dayPct(o,g)*100)+'%';
+  const sum=document.getElementById('hSum');sum.innerHTML='';
+  const cell=(name,val,ok,wide)=>{const d=document.createElement('div');d.className=(ok?'ok':'')+(wide?' wide':'');d.innerHTML='<span></span><b></b>';d.firstChild.textContent=name;d.lastChild.textContent=val;sum.appendChild(d);};
+  cell('Workout',(o.workoutMin||0)+' min',o.workoutMin>=g.workoutMin);
+  cell('Cardio',o.cardio?'Done':'No',o.cardio);
+  cell('Water',(o.bottles||0)+' / '+g.bottles,o.bottles>=g.bottles);
+  cell('Sleep',(o.sleepHr||0)+' hr',o.sleepHr>=g.sleepHr);
+  cell('Steps',fmt(o.steps||0),o.steps>=g.steps);
+  const extra=HABITS.filter(h=>h.id!=='cardio'),done=extra.filter(h=>o[h.id]).map(h=>h.name);
+  cell('Habits',done.length?done.join(', '):'None',done.length===extra.length);
+  const y=hMonth.getFullYear(),m=hMonth.getMonth(),now=new Date();
+  document.getElementById('hMonth').textContent=hMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const first=Object.keys(state.days).filter(k=>hasData(state.days[k])).sort()[0]||tk;
+  document.getElementById('hPrev').disabled=key(hMonth).slice(0,7)<=first.slice(0,7);
+  document.getElementById('hNext').disabled=y===now.getFullYear()&&m===now.getMonth();
+  const cal=document.getElementById('cal');cal.innerHTML='MTWTFSS'.split('').map(x=>'<i>'+x+'</i>').join('');
+  const lead=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+  for(let i=0;i<lead;i++)cal.appendChild(document.createElement('span'));
+  for(let i=1;i<=n;i++){
+    const k=key(new Date(y,m,i)),dd=state.days[k],b=document.createElement('button'),has=hasData(dd);
+    b.className=(has?'has ':'')+(k===hSel?'sel ':'')+(k===tk?'today':'');b.disabled=k>tk;
+    let svg='';
+    if(has){const p=dayPct(dd,g);svg='<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="18" cy="18" r="16" fill="none" stroke="'+(coreMet(dd,g)?'var(--gold)':'var(--muted)')+'" stroke-width="3" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="'+(100.5*(1-p)).toFixed(1)+'"/></svg>';}
+    b.innerHTML=svg+i;b.addEventListener('click',()=>{hSel=k;renderHist();});cal.appendChild(b);
+  }
+}
+const circle=r=>({clipPath:'circle('+r+' at '+hOrigin+')'});
+function openHist(){
+  const r=ring.getBoundingClientRect();hOrigin=(r.left+r.width/2)+'px '+(r.top+r.height/2)+'px';
+  hSel=todayKey();hMonth=new Date();hMonth.setDate(1);renderHist();hist.classList.add('on');
+  if(!calm.matches&&hist.animate)hist.animate([circle('32px'),circle('150%')],{duration:420,easing:'cubic-bezier(.4,0,.2,1)'});
+}
+function closeHist(){
+  const end=()=>hist.classList.remove('on');
+  if(calm.matches||!hist.animate)return end();
+  hist.animate([circle('150%'),circle('0px')],{duration:300,easing:'ease-in'}).onfinish=end;
+}
+ring.setAttribute('role','button');ring.setAttribute('tabindex','0');ring.setAttribute('aria-label','Open history');
+ring.addEventListener('click',openHist);
+ring.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openHist();}});
+document.getElementById('hClose').addEventListener('click',closeHist);
+document.getElementById('hPrev').addEventListener('click',()=>{hMonth.setMonth(hMonth.getMonth()-1);renderHist();});
+document.getElementById('hNext').addEventListener('click',()=>{hMonth.setMonth(hMonth.getMonth()+1);renderHist();});
 
 /* ---- data tools ---- */
 document.getElementById('mealBtn').addEventListener('click',()=>{const w=week();w.mealPrep=!w.mealPrep;save();render();pop(document.getElementById('mealBtn'));});
