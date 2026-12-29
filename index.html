@@ -196,11 +196,11 @@ const isvg=k=>'<svg viewBox="0 0 24 24">'+I[k]+'</svg>';
 
 /* ---- model ---- */
 const KEY='nonneg.v1';
-const DEFAULT_GOALS={workoutMin:60,bottles:6,sleepHr:7.5,proteinG:150,steps:8000,weeklyWorkouts:6,weeklyCardio:3};
+const DEFAULT_GOALS={workoutMin:60,bottles:4,sleepHr:7.5,proteinG:150,steps:8000,weeklyWorkouts:6,weeklyCardio:3};
 const BLANK_DAY=()=>({workoutMin:0,cardio:false,bottles:0,sleepHr:0,proteinG:0,steps:0,mobility:false,outside:false,read:false,winddown:false});
 let state=load();
 function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);s.goals={...DEFAULT_GOALS,...(s.goals||{})};s.days=s.days||{};s.weeks=s.weeks||{};return s;}}catch(e){}return{version:1,goals:{...DEFAULT_GOALS},days:{},weeks:{}};}
-function migrate(s){Object.values(s.days).forEach(d=>{if(d.bottles===undefined)d.bottles=Math.round((d.waterOz||0)/16.9);});}
+function migrate(s){if(s.goals.bottleOz===30)return;Object.values(s.days).forEach(d=>{const oz=d.bottles!==undefined?d.bottles*16.9:(d.waterOz||0);d.bottles=Math.round(oz/30);});s.goals.bottles=4;s.goals.bottleOz=30;}
 migrate(state);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 
@@ -229,7 +229,7 @@ const HABITS=[
   {id:'winddown',name:'No screen',icon:'bed',color:'--gold'}
 ];
 const GOAL_FIELDS=[
-  {id:'workoutMin',name:'Workout (min)',step:5},{id:'bottles',name:'Water (bottles)',step:1},
+  {id:'workoutMin',name:'Workout (min)',step:5},{id:'bottles',name:'Water (30 oz bottles)',step:1},
   {id:'sleepHr',name:'Sleep (hr)',step:.5},
   {id:'steps',name:'Steps',step:500},{id:'weeklyWorkouts',name:'Workouts / week',step:1},{id:'weeklyCardio',name:'Cardio / week',step:1}
 ];
@@ -273,7 +273,7 @@ document.getElementById('flameIc').innerHTML=isvg('flame');
 const BOTTLE='<svg viewBox="0 0 24 44" aria-hidden="true"><rect x="8.5" y="1" width="7" height="5" rx="1.5"/><path d="M9 8h6c0 4 6 4.5 6 11v20a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V19c0-6.5 6-7 6-11z"/></svg>';
 function renderBottles(val,goal){
   const row=document.getElementById('bottleRow'),n=Math.max(goal,val);row.innerHTML='';
-  document.getElementById('g_bottles').textContent=val+' / '+goal+' bottles';
+  document.getElementById('g_bottles').textContent=val+' / '+goal+' bottles · '+val*30+' oz';
   for(let i=1;i<=n;i++){const b=document.createElement('button');b.className='bt'+(i<=val?' full':'');b.setAttribute('aria-label','Bottle '+i);b.innerHTML=BOTTLE;
     b.addEventListener('click',()=>{const d=day();d.bottles=d.bottles===i?i-1:i;save();render();});row.appendChild(b);}
   if(n<12){const p=document.createElement('button');p.className='bt more';p.textContent='+';p.setAttribute('aria-label','Extra bottle');p.addEventListener('click',()=>{day().bottles++;save();render();});if(val>=goal)row.appendChild(p);}
